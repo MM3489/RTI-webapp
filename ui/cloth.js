@@ -52,7 +52,8 @@ export async function cloth(_, id) {
   const frame = () => { // keeps the cloth in the part of the screen that the controls leave free
     if (!v) return;
     const beside = matchMedia('(min-width: 900px)').matches;
-    v.setInsets(0.05, beside || panel.hidden ? 0.05 : Math.min(0.62, (panel.offsetHeight + 12) / Math.max(1, wrap.clientHeight)));
+    const box = editor?.el ?? panel;
+    v.setInsets(0.05, beside || box.hidden ? 0.05 : Math.min(0.62, (box.offsetHeight + 12) / Math.max(1, wrap.clientHeight)));
   };
   const watch = new ResizeObserver(frame);
   watch.observe(wrap); watch.observe(panel);
@@ -157,8 +158,7 @@ export async function cloth(_, id) {
       panel.hidden = true;
       el.append(editor.el);
       watch.observe(editor.el);
-      const beside = matchMedia('(min-width: 900px)').matches;
-      v?.setInsets(0.05, beside ? 0.05 : Math.min(0.62, editor.el.offsetHeight / Math.max(1, wrap.clientHeight)));
+      frame();
     });
   }
   async function rtiFiles() {

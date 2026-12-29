@@ -132,6 +132,9 @@ ol { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
   .cloth .chip .icon + select { padding-left: 32px; }
   .cloth .panel:not(.cutout) .hint { font-size: 13px; }
   .cloth .stats { display: none; }
+  .cloth .viewer-controls .chip { flex: 1 1 0; min-width: 0; }
+  .cloth .viewer-controls .chip select { width: 100%; text-overflow: ellipsis; }
+  .cloth .viewer-controls { gap: 10px; }
 }
 @media (min-width: 900px) {
   .stage { flex-direction: row; }
