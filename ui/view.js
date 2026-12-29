@@ -1,4 +1,4 @@
-import { h, icon, button, segmented, slider, hint, attempt } from './dom.js';
+import { h, icon, button, segmented, slider, hint, attempt, phone } from './dom.js';
 import { lightDome } from './lightdome.js';
 import { getProject } from '../lib/store.js';
 import { RTIViewer, MODES } from '../lib/viewer.js';
@@ -11,7 +11,7 @@ export async function view(_, id) {
   const lamp = lightDome('Direction of the light', (x, y) => { if (tilt.up) tilt.recenter(); else { v?.setLight(x, y); show(); } });
   const show = () => lamp.show(v.light[0], v.light[1]);
   const tip = hint();
-  const say = () => tip.replaceChildren(tilt.listener ? 'Tilt the phone to move the light · tap the dome to re-center · pinch to zoom' : 'Drag or tap to move the light · pinch or scroll to zoom · two fingers or right button to pan · double-tap to reset');
+  const say = () => tip.replaceChildren(tilt.listener ? 'Tilt the phone to move the light. Tap the dome to re-center, pinch to zoom.' : phone() ? 'Drag to move the light. Pinch to zoom, two fingers to pan, double-tap to reset.' : 'Drag to move the light. Scroll to zoom, right button to pan, double-click to reset.');
   const tiltButton = button('Tilt', { icon: 'tilt', onclick: () => attempt(async () => {
     if (tilt.listener) { tilt.stop(); v.locked = false; } else {
       await tilt.start();

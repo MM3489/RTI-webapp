@@ -1,7 +1,7 @@
 // Keeps the app working without a connection. The network comes first, so a new version shows at once;
 // the stored copy is used when there is no connection. test/site.test.mjs checks that the list is complete.
 
-const CACHE = 'relightcam-1';
+const CACHE = 'relightcam-2';
 const FILES = [
   './',
   'index.html',
@@ -11,6 +11,9 @@ const FILES = [
   'LICENSE',
   'assets/dome-24.lp',
   'assets/dome-60.lp',
+  'assets/fonts/OFL.txt',
+  'assets/fonts/sofia-sans-greek.woff2',
+  'assets/fonts/sofia-sans-latin.woff2',
   'assets/icon-192.png',
   'assets/icon-512.png',
   'lib/basis.js',
@@ -36,6 +39,7 @@ const FILES = [
   'lib/mat4.js',
   'lib/midi.js',
   'lib/pallet.js',
+  'lib/photoset.js',
   'lib/project.js',
   'lib/store.js',
   'lib/synthetic.js',
@@ -50,6 +54,7 @@ const FILES = [
   'ui/capture.js',
   'ui/cloth.js',
   'ui/cutout.js',
+  'ui/damask.js',
   'ui/dom.js',
   'ui/dome.js',
   'ui/domestate.js',
@@ -57,6 +62,7 @@ const FILES = [
   'ui/importing.js',
   'ui/lightdome.js',
   'ui/marking.js',
+  'ui/photos.js',
   'ui/project.js',
   'ui/stage.js',
   'ui/view.js',

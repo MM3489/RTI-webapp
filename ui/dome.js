@@ -10,9 +10,9 @@ export async function domeSettings() {
     const l = dome.lights, n = l?.directions.length;
     box.replaceChildren(
       h('section', null, h('h3', null, 'Dome controller'),
-        !midi.access ? button('Connect', { kind: 'primary', onclick: () => attempt(async () => { await midi.connect(); show(); }) }) : !midi.outputs.length ? warning('No light dome connected') : midi.outputs.length === 1 && !midi.selectedId ? h('p', { cls: 'row used' }, icon('check'), midi.outputs[0].name)
+        !midi.access ? button('Connect', { kind: 'main', onclick: () => attempt(async () => { await midi.connect(); show(); }) }) : !midi.outputs.length ? warning('No light dome connected') : midi.outputs.length === 1 && !midi.selectedId ? h('p', { cls: 'row used' }, icon('check'), midi.outputs[0].name)
           : select('Send to', [[null, 'All devices'], ...midi.outputs.map((o) => [o.id, o.name])], midi.selectedId, (v) => midi.select(v)),
-        hint('Connect the dome’s Arduino to this device with a USB data cable. It appears here by itself.')),
+        hint('Connect the dome to this device with a USB data cable. It appears here by itself.')),
       h('section', null, h('h3', null, 'Light positions'),
         l && h('div', { cls: 'summary' }, lightPlot(l.directions, { highlight: dome.previewLED }), h('div', null, h('strong', null, l.name), h('small', null, `${n} LEDs${dome.custom ? '' : ' (default)'}`))),
         toggle('Give photos these directions', dome.useLights, (v) => dome.set('useLights', v)),

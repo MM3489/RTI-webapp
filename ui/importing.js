@@ -3,21 +3,14 @@
 import { attempt, busy } from './dom.js';
 import { createProject } from '../lib/store.js';
 import { newMeta, timestampName, applyLights } from '../lib/project.js';
+import { frameNames } from '../lib/photoset.js';
 import { classify, readProject, readRTI, readLP } from '../lib/exchange.js';
 import { readZip } from '../lib/zip.js';
+import { lightsFile } from '../lib/lp.js';
 import { imageSize } from '../lib/images.js';
 import { runJob } from '../lib/jobs.js';
 
 const leaf = (n) => n.split(/[\\/]/).pop();
-
-/** Photo names as they were when they are usable and unique, else frame_000.jpg, … */
-export function frameNames(names, taken = []) {
-  const clean = names.map((n) => leaf(n).normalize('NFC').replace(/[^\p{L}\p{N}._ -]/gu, '_'));
-  const all = new Set([...taken, ...clean].map((n) => n.toLowerCase()));
-  if (all.size === taken.length + clean.length) return clean;
-  let k = taken.length;
-  return clean.map((n) => `frame_${String(k++).padStart(3, '0')}.${n.split('.').pop().toLowerCase()}`);
-}
 
 /** Imports a list of File objects: loose photos with or without a .lp, zips, or a folder. Returns projects. */
 export async function importFiles(list) {
@@ -65,7 +58,10 @@ async function importSet(files, name, b) {
   const meta = newMeta(name || timestampName('Import'), 'files');
   meta.frames = names;
   [meta.frameWidth, meta.frameHeight] = await imageSize(all.get(`frames/${names[0]}`), names[0]);
-  if (what.lp) applyLights(meta, await readLP(what.lp));
+  if (what.lp) {
+    const lp = await readLP(what.lp);
+    if (applyLights(meta, lp).count) all.set('lights.lp', lightsFile(lp));
+  }
   return [await createProject(meta, all)];
 }
 

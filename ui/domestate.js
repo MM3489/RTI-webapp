@@ -3,6 +3,7 @@
 import { DomeMIDI, MAX_LEDS } from '../lib/midi.js';
 import { parseLP } from '../lib/lp.js';
 import { settings } from '../lib/store.js';
+import { turnLights } from '../lib/project.js';
 
 export const DOMES = [
   { file: 'assets/dome-60.lp', name: 'UAntwerpen textile dome, 60 LEDs' },
@@ -13,6 +14,15 @@ export async function builtInLights(i = 0) {
   const r = await fetch(new URL(`../${DOMES[i].file}`, import.meta.url));
   if (!r.ok) throw new Error("The dome's light file could not be loaded. Check the connection and try again.");
   return parseLP(await r.text(), DOMES[i].name);
+}
+
+/** The light file a scan got its directions from, or null when it is no longer known */
+export async function lightsOf(p) {
+  if (!p.meta.lightsFrom) return null;
+  const own = await p.load('lights.lp');
+  if (own) return parseLP(await own.text(), p.meta.lightsFrom);
+  const [, name, turned = 0] = /^(.*?)(?:, turned (\d+)°)?$/.exec(p.meta.lightsFrom), i = DOMES.findIndex((d) => d.name === name);
+  return i < 0 ? null : turnLights(await builtInLights(i), turned / 90);
 }
 
 export const dome = {

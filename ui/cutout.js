@@ -71,7 +71,7 @@ export function cutoutEditor({ meta, image, mask, settings: s, apply, onmask, do
     const [used, text, action, tiling] = status();
     controls.replaceChildren(...[
       h('div', { cls: 'row between' }, button('Cancel', { onclick: () => { cancel(); finish(null); } }), segmented('Edit', { outline: 'Outline', repeat: 'Repeat' }, part, (x) => { part = x; message = ''; render(); }),
-        button('Save', { kind: 'primary', onclick: () => attempt(async () => finish(changed ? await encode(cut.rgba(false), w, hh, 'image/png') : null)) })),
+        button('Save', { kind: 'main', onclick: () => attempt(async () => finish(changed ? await encode(cut.rgba(false), w, hh, 'image/png') : null)) })),
       h('div', { cls: `row status ${used ? 'used' : ''}` }, icon(used ? 'check' : 'close'), h('span', null, text), action && button(action, { onclick: () => { s.tiling = tiling; apply(); render(); } })),
       message && hint(message),
       part === 'outline' ? [h('div', { cls: 'row' }, segmented('Brush', [[true, 'Add'], [false, 'Erase']], add, (x) => { add = x; }), slider('Brush size', { min: 0.01, max: 0.15, step: 0.005, value: brush, hideLabel: true, oninput: (x) => { brush = x; } })),

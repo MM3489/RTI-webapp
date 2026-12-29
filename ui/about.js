@@ -25,16 +25,17 @@ export function help() {
     section(null, h('a', { cls: 'btn', href: '#/credits' }, icon('file'), h('span', null, 'Credits and licenses')))) };
 }
 
-const credit = (name, by, what, license, url) => h('div', { cls: 'credit' }, h('strong', null, name), h('small', null, by), h('p', null, what), h('small', null, license, ' · ', a(url, 'Website')));
+const credit = (name, by, what, license, url) => h('div', { cls: 'credit' }, h('strong', null, name), h('small', null, by), h('p', null, what), h('small', null, license, '. ', a(url, 'Website')));
 const method = (topic, citation) => h('div', { cls: 'credit' }, h('strong', null, topic), h('p', null, citation));
 
 export function credits() {
   return { title: 'Credits', back: 'help', el: h('div', { cls: 'page text' },
     section(null, h('p', null, 'relightCam for the web is a port of ', a('https://github.com/JoukeVerlinden/relightcam-ios', 'relightCam for iOS'), ', developed by Jouke Verlinden at the University of Antwerp. It was changed in 2026: rewritten for the browser, with import of photos, a light file per scan and the calibration pallet.'),
-      h('p', null, 'relightCam is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3 or later. It comes with ABSOLUTELY NO WARRANTY. ', a('LICENSE', 'Read the license'), ' · ', a('https://github.com/MM3489/RTI-webapp', 'Source code'))),
+      h('p', null, 'relightCam is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3 or later. It comes with ABSOLUTELY NO WARRANTY. ', a('LICENSE', 'Read the license'), ' or the ', a('https://github.com/MM3489/RTI-webapp', 'source code'), '.')),
     section('Built on',
       credit('relight', 'CNR-ISTI Visual Computing Lab', 'The capture-to-RTI pipeline that relightCam ports: highlight detection on the sphere, PTM and HSH fitting, and the web format.', 'Core LGPL-3.0, GPL-3.0 components', 'https://github.com/cnr-isti-vclab/relight'),
-      credit('OpenLIME 1.2.6', 'CNR-ISTI Visual Computing Lab and CRS4 Visual and Data-intensive Computing Group', 'The web viewer included in RTI exports.', 'GPL-3.0', 'https://github.com/cnr-isti-vclab/openlime')),
+      credit('OpenLIME 1.2.6', 'CNR-ISTI Visual Computing Lab and CRS4 Visual and Data-intensive Computing Group', 'The web viewer included in RTI exports.', 'GPL-3.0', 'https://github.com/cnr-isti-vclab/openlime'),
+      credit('Sofia Sans', 'The Sofia Sans Project Authors', 'The typeface of this app.', 'SIL Open Font License 1.1', 'https://github.com/lettersoup/Sofia-Sans')),
     section('Methods',
       method('Polynomial texture maps (PTM)', 'T. Malzbender, D. Gelb, H. Wolters. Polynomial texture maps. SIGGRAPH 2001.'),
       method('Hemispherical harmonics (HSH)', 'P. Gautron, J. Křivánek, S. Pattanaik, K. Bouatouch. A novel hemispherical basis for accurate and efficient rendering. EGSR 2004.'),
