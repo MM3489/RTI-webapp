@@ -1,0 +1,56 @@
+# RTI webapp
+
+relightCam in the browser: make, relight and drape RTI scans of textiles on a phone or a laptop. It is the web
+version of the [relightCam iPhone app](https://github.com/MM3489/relightcam-ios) and opens the same scans.
+
+Everything is calculated on the device itself. Photos and scans stay in the browser and are never uploaded.
+
+## What works where
+
+| | iPhone (Safari) | Android (Chrome) | Laptop (Chrome, Edge) |
+|---|---|---|---|
+| Scan with the light dome | no, use the iPhone app | yes, over USB MIDI | no, import the photos |
+| Import photos, scans and `.lp` files | yes | yes | yes |
+| Light directions, calibration pallet, PTM/HSH, normal map | yes | yes | yes |
+| Relightable image and 3D cloth | yes | yes | yes |
+| AR | the cloth as a still 3D model | live, on phones with ARCore | no |
+| Share, backup, use without a connection | yes | yes | yes |
+
+Safari has no Web MIDI and gives a web page no control over exposure and focus. That is why an iPhone can't scan
+with the dome here. How well an Android phone locks its camera differs per phone; the capture screen says what
+could not be locked.
+
+It needs Safari 16.4 or a recent Chrome, Edge or Firefox. **Safari deletes stored scans after 7 days without a
+visit**, unless the page is on the Home Screen (Share › Add to Home Screen). Save a backup of scans you want to keep.
+
+## From the iPhone app to here
+
+In Files, open On My iPhone › relightCam › Projects, hold a scan and choose Compress. Import that `.zip` here.
+A backup made here goes back the same way: unzip it into that folder.
+
+## Put it online
+
+There is no build step: the repository is the site.
+
+1. Settings › Pages.
+2. Source: *Deploy from a branch*. Branch: `main`, folder `/ (root)`. Save.
+3. After a minute or two it is at <https://mm3489.github.io/RTI-webapp/>.
+
+Every change on `main` goes online by itself. The camera and MIDI only work over https, which Pages provides.
+
+## Development
+
+- `python3 -m http.server` in this folder, then open <http://localhost:8000>.
+- `node --test` runs the tests (Node 22, nothing to install).
+- `app.js` holds the routes, `ui/` the screens, `lib/` the calculations and `lib/cloth/` the 3D cloth.
+- New files must be added to the list in `sw.js`, or they are missing without a connection. A test checks this.
+
+The built-in light file `assets/dome-60.lp` comes from the drawing of the dome, not from a measurement. Check it
+once on the real dome: stand a pin upright in the middle with LED 1 on, and compare its shadow with the light plot.
+
+## License
+
+GPL-3.0-or-later, see [LICENSE](LICENSE). This is a changed version of
+[relightCam for iOS](https://github.com/JoukeVerlinden/relightcam-ios) by Jouke Verlinden (University of Antwerp),
+which ports parts of [relight](https://github.com/cnr-isti-vclab/relight) by CNR-ISTI. `openlime/` holds
+[OpenLIME](https://github.com/cnr-isti-vclab/openlime) 1.2.6 (GPL-3.0). All credits are in the app under How it works › Credits.

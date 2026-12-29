@@ -182,6 +182,9 @@ ol { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
 .flash.go { animation: flash .25s ease-out; }
 @keyframes flash { from { opacity: .35; } to { opacity: 0; } }
 .dome-row span { flex: 1; }
+.cam-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 52px; align-items: center; gap: 10px; }
+.cam-row select { width: 100%; font-size: 14px; padding-left: 10px; padding-right: 2px; }
+.cam-row .btn { justify-self: start; padding-left: 12px; padding-right: 12px; }
 .shutter { width: 70px; height: 70px; border-radius: 50%; border: 4px solid #fff; background: #e5484d; background-clip: content-box; padding: 4px; cursor: pointer; }
 .shutter.white { background-color: #fff; }
 .shutter.busy { padding: 18px; background-color: #e5484d; }

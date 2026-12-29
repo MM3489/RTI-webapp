@@ -6,7 +6,7 @@ export function h(tag, props, ...children) {
     if (v === undefined || v === null || v === false) continue;
     if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
     else if (k === 'style') Object.assign(e.style, v);
-    else if (k === 'value' || k === 'checked' || k === 'srcObject') e[k] = v;
+    else if (k === 'value' || k === 'checked' || k === 'srcObject' || k === 'muted') e[k] = v; // muted: Safari only plays silent video by itself
     else e.setAttribute(k === 'cls' ? 'class' : k, v === true ? '' : v);
   }
   e.append(...children.flat(3).filter((c) => c !== null && c !== undefined && c !== false));

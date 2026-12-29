@@ -51,7 +51,7 @@ export async function capture({ go }, id) {
       zoom && slider('Zoom', { min: zoom.min, max: zoom.max, step: zoom.step || 0.1, value: camera.settings.zoom ?? 1, format: (v) => `${v.toFixed(1)}×`, disabled: locked || !!running || photos() > 0, oninput: (v) => camera.tryApply({ zoom: v }) }),
       ev && slider('Brightness', { min: ev.min, max: ev.max, step: ev.step || 0.1, value: camera.settings.exposureCompensation ?? 0, format: (v) => v.toFixed(1), disabled: locked || !!running, oninput: (v) => camera.tryApply({ exposureCompensation: v }) }),
       focus && slider('Focus', { min: focus.min, max: Math.min(focus.max, 2), step: focus.step || 0.01, value: Math.min(camera.settings.focusDistance ?? focus.min, 2), format: (v) => `${(v * 100).toFixed(0)} cm`, disabled: locked || !!running, oninput: (v) => camera.tryApply({ focusMode: 'manual', focusDistance: v }) }),
-      h('div', { cls: 'row between' },
+      h('div', { cls: 'cam-row' },
         select('Photos', INTERVALS, mode, (v) => setMode(v), { hideLabel: true, disabled: !!running }),
         h('button', { type: 'button', cls: `shutter ${running ? 'busy' : ''} ${mode === 0 ? 'white' : ''}`, 'aria-label': running ? 'Stop' : 'Take photos', disabled: !on, onclick: shutter }),
         button(locked ? 'Locked' : 'Lock', { icon: locked ? 'lock' : 'unlock', kind: locked ? 'on' : '', disabled: !on || !!running, onclick: () => attempt(async () => { if (locked) await camera.unlock(); else await lock(); render(); }) }), last),
@@ -85,7 +85,7 @@ export async function capture({ go }, id) {
     const w = video.videoWidth, hh = video.videoHeight;
     beep(1200, 0.03);
     flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
-    saving = saving.then(async () => {
+    saving = saving.catch(() => {}).then(async () => { // one refused photo must not stop the next
       p ??= await createProject(newMeta(timestampName('Capture'), 'camera'));
       const { meta } = p, n = meta.frames.reduce((a, f) => Math.max(a, parseInt(/^frame_(\d+)/.exec(f)?.[1] ?? -1, 10)), -1) + 1, name = `frame_${String(n).padStart(3, '0')}.jpg`;
       if (!meta.frames.length) { meta.frameWidth = w; meta.frameHeight = hh; } else if (w !== meta.frameWidth || hh !== meta.frameHeight) throw new Error('The phone was turned, so this photo doesn’t match the others. Turn it back and go on.');
@@ -132,7 +132,7 @@ export async function capture({ go }, id) {
     try {
       await sleep(150);
       const how = await dome.midi.runSequence({ count: dome.ledCount, velocity: dome.velocity, settleMS: dome.settleMS, signal: stop.signal, waitLit: () => camera.waitFreshFrame(), shoot: (n) => shoot(n), progress: (n) => { at = n; say(`LED ${n + 1} of ${dome.ledCount}`); } });
-      say({ finished: `${dome.ledCount} LEDs done${dome.ready ? `, with light directions from ${dome.lights.name}. Tap Done to build the RTI` : '. Tap Done to mark the sphere'}, or the red button to capture again.`, cancelled: 'Stopped. The photos taken so far are kept.', noFrames: `The camera stopped delivering pictures at LED ${at + 1}, so the run was stopped. The photos taken so far are kept.` }[how]);
+      say({ finished: `${dome.ledCount} LEDs done${dome.ready ? `, with light directions from ${dome.lights.name}. Tap Done to build the RTI` : '. Tap Done to mark the sphere'}, or the red button to capture again.${lockText() ? ` ${lockText()}` : ''}`, cancelled: 'Stopped. The photos taken so far are kept.', noFrames: `The camera stopped delivering pictures at LED ${at + 1}, so the run was stopped. The photos taken so far are kept.` }[how]);
     } finally { running = null; if (!closed) { dome.showPreview(); render(); } else dome.midi.allOff(dome.ledCount); }
   }
 
