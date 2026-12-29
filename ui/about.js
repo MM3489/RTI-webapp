@@ -1,0 +1,46 @@
+import { h, icon, section, hint } from './dom.js';
+
+const row = (i, text) => h('li', null, icon(i), h('span', null, text));
+const a = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
+
+export function help() {
+  return { title: 'How it works', back: '', el: h('div', { cls: 'page text' },
+    section('Where to scan', h('ul', { cls: 'icons' },
+      row('dome', 'With the light dome: the relightCam app on an iPhone, or this page in Chrome on Android. Safari can’t control the dome.'),
+      row('photos', 'On a laptop: import the photos of a scan made with any camera, one photo per light.'),
+      row('import', 'From the iPhone app: share the RTI, or zip the project folder in Files (On My iPhone › relightCam › Projects). Then import the .zip here.'))),
+    section('Without a dome', h('ul', { cls: 'icons' },
+      row('camera', 'The camera on a tripod or copy stand, aimed at the object. It must not move.'),
+      row('sphere', 'A shiny black sphere next to the object, in the same plane (a ball bearing, a black glass marble or a snooker ball).'),
+      row('sun', 'A separate hand-held light: a torch, an LED panel or a second phone’s flashlight.')),
+    h('ol', null, h('li', null, 'Darken the room. Frame the object and the sphere, set the focus and brightness with the light on, and tap Lock.'),
+      h('li', null, 'Choose an interval (2 s is a good start) and press the red button.'),
+      h('li', null, 'Between photos, move the light to a new spot at the same distance (roughly 3–4× the object size). Go all the way around at several heights, from low raking light (about 15°) to high (about 75°). 30–60 photos is plenty.'))),
+    section('Calibration pallet (optional)', h('p', null, 'The pallet gives the RTI its real size and corrected colours. Push it into the dome and scan it once. In the scan, choose Mark the pallet, put L and R on the two checkered corners (50 mm apart) and tap Read pallet.'),
+      h('p', null, 'Colours need a reference: import the measured values of the card (CIELAB, D50, 2°) as a .csv, or use one scan as the reference for the others. The second makes scans comparable, but says nothing about absolute colour.'),
+      h('p', null, 'Then take the pallet out. Next scans can use the same calibration as long as the zoom and the height of the camera stay the same.')),
+    section('Process and view', h('p', null, 'Set the light directions, build the RTI, then explore it: drag to move the light, or drape the textile in the 3D cloth viewer.'),
+      h('p', null, 'For the highest quality, export the photos with the .lp file and process them in RelightLab on a desktop.')),
+    section('Your data', h('p', null, 'Everything is calculated on this device. Photos and scans are stored in this browser and never uploaded. Clearing the browser’s data removes them, so save a backup of scans you want to keep.')),
+    section(null, h('a', { cls: 'btn', href: '#/credits' }, icon('file'), h('span', null, 'Credits and licenses')))) };
+}
+
+const credit = (name, by, what, license, url) => h('div', { cls: 'credit' }, h('strong', null, name), h('small', null, by), h('p', null, what), h('small', null, license, ' · ', a(url, 'Website')));
+const method = (topic, citation) => h('div', { cls: 'credit' }, h('strong', null, topic), h('p', null, citation));
+
+export function credits() {
+  return { title: 'Credits', back: 'help', el: h('div', { cls: 'page text' },
+    section(null, h('p', null, 'relightCam for the web is a port of ', a('https://github.com/JoukeVerlinden/relightcam-ios', 'relightCam for iOS'), ', developed by Jouke Verlinden at the University of Antwerp. It was changed in 2026: rewritten for the browser, with import of photos, a light file per scan and the calibration pallet.'),
+      h('p', null, 'relightCam is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3 or later. It comes with ABSOLUTELY NO WARRANTY. ', a('LICENSE', 'Read the license'), ' · ', a('https://github.com/MM3489/RTI-webapp', 'Source code'))),
+    section('Built on',
+      credit('relight', 'CNR-ISTI Visual Computing Lab', 'The capture-to-RTI pipeline that relightCam ports: highlight detection on the sphere, PTM and HSH fitting, and the web format.', 'Core LGPL-3.0, GPL-3.0 components', 'https://github.com/cnr-isti-vclab/relight'),
+      credit('OpenLIME 1.2.6', 'CNR-ISTI Visual Computing Lab and CRS4 Visual and Data-intensive Computing Group', 'The web viewer included in RTI exports.', 'GPL-3.0', 'https://github.com/cnr-isti-vclab/openlime')),
+    section('Methods',
+      method('Polynomial texture maps (PTM)', 'T. Malzbender, D. Gelb, H. Wolters. Polynomial texture maps. SIGGRAPH 2001.'),
+      method('Hemispherical harmonics (HSH)', 'P. Gautron, J. Křivánek, S. Pattanaik, K. Bouatouch. A novel hemispherical basis for accurate and efficient rendering. EGSR 2004.'),
+      method('Photometric stereo (normal maps)', 'R. J. Woodham. Photometric method for determining surface orientation from multiple images. Optical Engineering, 1980.'),
+      method('Cloth simulation (XPBD, small steps)', 'M. Macklin, M. Müller, N. Chentanez. XPBD: position-based simulation of compliant constrained dynamics. MIG 2016. M. Macklin et al. Small steps in physics simulation. SCA 2019.'),
+      method('Long-range attachments', 'T. Kim, N. Chentanez, M. Müller-Fischer. Long range attachments: a method to simulate inextensible clothing in computer games. SCA 2012.'),
+      method('Fabric bending length', 'F. T. Peirce. The “handle” of cloth as a measurable quantity. Journal of the Textile Institute, 1930.')),
+    hint('relightCam is not affiliated with CNR-ISTI.')) };
+}
