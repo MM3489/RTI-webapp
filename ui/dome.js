@@ -1,4 +1,5 @@
-import { h, button, select, slider, toggle, hint, warning, dialog, attempt, pick, lightPlot, icon } from './dom.js';
+import { h, button, select, slider, toggle, hint, warning, dialog, attempt, pick, icon } from './dom.js';
+import { lightPlot } from './plan.js';
 import { dome, DOMES } from './domestate.js';
 import { MAX_LEDS } from '../lib/midi.js';
 

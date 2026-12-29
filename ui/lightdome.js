@@ -1,4 +1,4 @@
-// A round control: the light dome seen from above, with the lamp as a yellow dot.
+// A round control: the light dome seen from above, with the lamp as a blue dot.
 
 import { svg } from './dom.js';
 

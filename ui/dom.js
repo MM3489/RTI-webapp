@@ -158,34 +158,6 @@ export function pick({ accept, multiple = false, folder = false } = {}) {
   });
 }
 
-const TICKS = Array.from({ length: 72 }, (_, i) => { const a = (i * Math.PI) / 36, r = i % 9 ? (i % 3 ? 45.2 : 46.2) : 48; return `M${(50 + 44 * Math.cos(a)).toFixed(2)} ${(50 + 44 * Math.sin(a)).toFixed(2)}L${(50 + r * Math.cos(a)).toFixed(2)} ${(50 + r * Math.sin(a)).toFixed(2)}`; }).join('');
-
-/**
- * The dome seen from above (x right, y up): one dot per light, rings at 30° and 60° above the cloth, ticks
- * every 5° when there is room. `free`: directions of lights without a photo. `onpick(i)`: the user points at light i, with `hover` also without pressing.
- */
-export function lightPlot(dirs, { highlight, grey = new Set(), free = [], size: s = 92, dot = s < 110 ? 2.2 : 1.7, onpick, hover = false } = {}) {
-  const r = 44, at = (d) => ({ cx: (50 + d[0] * r).toFixed(2), cy: (50 - d[1] * r).toFixed(2) });
-  const dots = dirs.map((d, i) => d && svg('circle', { ...at(d), r: dot }));
-  const el = svg('svg', { viewBox: '0 0 100 100', width: s, height: s, class: 'plot', role: 'img', 'aria-label': `${dirs.filter(Boolean).length} light positions seen from above` },
-    svg('path', { d: 'M6 50H94M50 6V94', class: 'axis' }), ...[Math.cos(Math.PI / 6), Math.cos(Math.PI / 3)].map((f) => svg('circle', { cx: 50, cy: 50, r: r * f, class: 'ring' })),
-    svg('path', { d: s < 110 ? 'M94 50h3M50 6v-3M6 50h-3M50 94v3' : TICKS, class: 'tick' }), svg('circle', { cx: 50, cy: 50, r, class: 'rim' }), ...free.map((d) => svg('circle', { ...at(d), r: dot * 1.2, class: 'dot free' })), ...dots.filter(Boolean));
-  el.light = (on, off = grey) => dots.forEach((e, i) => { if (!e) return; const now = i === on; e.setAttribute('class', `dot${now ? ' on' : off.has(i) ? ' off' : ''}`); e.setAttribute('r', now ? dot * 2 : dot); if (now) el.append(e); });
-  el.light(highlight);
-  if (onpick) {
-    let last = null;
-    const point = (e) => {
-      const b = el.getBoundingClientRect(), x = (((e.clientX - b.left) / b.width) * 100 - 50) / r, y = -(((e.clientY - b.top) / b.height) * 100 - 50) / r;
-      let best = null, near = Infinity;
-      dirs.forEach((d, i) => { if (d) { const q = (d[0] - x) ** 2 + (d[1] - y) ** 2; if (q < near) { near = q; best = i; } } });
-      if (best !== null && best !== last) { last = best; onpick(best); }
-    };
-    el.addEventListener('pointerdown', (e) => { last = null; el.setPointerCapture(e.pointerId); point(e); });
-    el.addEventListener('pointermove', (e) => { if (el.hasPointerCapture(e.pointerId) || (hover && e.pointerType === 'mouse')) point(e); });
-  }
-  return el;
-}
-
 let shownToast = null;
 /** Says what was just done, with a way back. Goes away by itself; returns a function that closes it. */
 export function toast(text, action, onaction, seconds = 10) {

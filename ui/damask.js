@@ -44,9 +44,9 @@ export class Damask {
       const diffuse = Math.max(0, (nx * lx + ny * ly + lz) * q);
       const along2 = warp[k] ? hy - a * hz : hx - a * hz, across = Math.max(0, (nx * hx + ny * hy + hz) * q); // silk: sharp along the thread, wide around it
       const gloss = Math.exp(-along2 * along2 * 26) * across * across * (0.25 + 0.75 * lz + 0.2), c = shade[k] * gain;
-      data[o] = c * (26 + 140 * diffuse + 130 * gloss);
-      data[o + 1] = c * (8 + 24 * diffuse + 46 * gloss);
-      data[o + 2] = c * (16 + 46 * diffuse + 62 * gloss);
+      data[o] = c * (8 + 30 * diffuse + 62 * gloss);
+      data[o + 1] = c * (20 + 78 * diffuse + 92 * gloss);
+      data[o + 2] = c * (44 + 156 * diffuse + 130 * gloss);
       data[o + 3] = 255;
     }
     this.g.putImageData(this.image, 0, 0);

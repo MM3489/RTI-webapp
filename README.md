@@ -56,6 +56,8 @@ Every change on `main` goes online by itself. The camera and MIDI only work over
 - `python3 -m http.server` in this folder, then open <http://localhost:8000>.
 - `node --test` runs the tests (Node 22, nothing to install).
 - `app.js` holds the routes, `ui/` the screens, `lib/` the calculations and `lib/cloth/` the 3D cloth.
+- The look follows the assembly booklet of the dome: white pages, thin titles, blue for what is on or next. The plan of the
+  dome in `lib/domeplan.js` has the same arms, joints and LED numbers as the booklet. Tools where you judge colour are neutral grey.
 - New files must be added to the list in `sw.js`, or they are missing without a connection. A test checks this.
 
 The built-in light file `assets/dome-60.lp` comes from the drawing of the dome, not from a measurement. Check it
@@ -67,4 +69,4 @@ GPL-3.0-or-later, see [LICENSE](LICENSE). This is a changed version of
 [relightCam for iOS](https://github.com/JoukeVerlinden/relightcam-ios) by Jouke Verlinden (University of Antwerp),
 which ports parts of [relight](https://github.com/cnr-isti-vclab/relight) by CNR-ISTI. `openlime/` holds
 [OpenLIME](https://github.com/cnr-isti-vclab/openlime) 1.2.6 (GPL-3.0), and `assets/fonts/` the typeface
-[Sofia Sans](https://github.com/lettersoup/Sofia-Sans) (SIL Open Font License 1.1). All credits are in the app under How it works › Credits.
+[Inter](https://github.com/rsms/inter) (SIL Open Font License 1.1). All credits are in the app under How it works › Credits.

@@ -1,6 +1,7 @@
 // The two screens where marks go on a photo: the shiny sphere and the calibration pallet.
 
-import { h, svg, button, hint, warning, progress, dialog, attempt, pick, lightPlot, urls } from './dom.js';
+import { h, svg, button, hint, warning, progress, dialog, attempt, pick, urls } from './dom.js';
+import { lightPlot } from './plan.js';
 import { Stage } from './stage.js';
 import { getProject, settings } from '../lib/store.js';
 import * as P from '../lib/project.js';
@@ -38,8 +39,8 @@ export async function sphere(_, id) {
   function render() {
     panel.replaceChildren(
       detecting ? working.el : !stage.ready ? wait.el : shown() ? h('div', { cls: 'summary' }, lightPlot(meta.highlights.map((x) => (x.valid ? x.dir : null)), { grey: new Set(meta.excluded) }),
-        h('div', null, h('strong', null, `${P.usableIndices(meta).length} of ${meta.frames.length} photos have a usable highlight`), hint('Green rings mark highlights. If any sit off the sphere’s reflection, refine the circle and detect again, or leave photos out in Photos.')))
-        : hint('Drag the yellow circle onto the shiny sphere and drag the handle to match its edge. Zoom in for precision.'),
+        h('div', null, h('strong', null, `${P.usableIndices(meta).length} of ${meta.frames.length} photos have a usable highlight`), hint('Blue rings mark highlights. If any sit off the sphere’s reflection, refine the circle and detect again, or leave photos out in Photos.')))
+        : hint('Drag the circle onto the shiny sphere and drag the handle to match its edge. Zoom in for precision.'),
       h('label', { cls: 'field' }, h('span', null, 'Sphere diameter in mm (gives real size)'), diameter),
       h('div', { cls: 'row' }, button('Zoom to sphere', { icon: 'target', disabled: !stage.ready, onclick: () => stage.zoomTo([c.cx, c.cy], 2 * c.r) }), button('Detect lights', { icon: 'sun', kind: 'main', disabled: !stage.ready || detecting, onclick: detect })));
   }
@@ -106,7 +107,7 @@ export async function pallet(_, id) {
   }
 
   function render() {
-    panel.replaceChildren(...[reading ? working.el : current() ? result(own()) : hint('Drag L and R onto the two checkered corners at the tip of the pallet, L on the side of the hook. The 12 yellow squares should then cover the colour patches. Zoom in for precision.'),
+    panel.replaceChildren(...[reading ? working.el : current() ? result(own()) : hint('Drag L and R onto the two checkered corners at the tip of the pallet, L on the side of the hook. The 12 squares should then cover the colour patches. Zoom in for precision.'),
       message && !reading && warning(message),
       h('div', { cls: 'row' }, button('Zoom to marks', { icon: 'target', disabled: !stage.ready, onclick: () => stage.zoomTo([(pose.left[0] + pose.right[0]) / 2, (pose.left[1] + pose.right[1]) / 2], K.markDistancePX(pose), 0.6) }),
         button('Reference colours', { icon: 'palette', disabled: reading, onclick: referenceMenu }),
