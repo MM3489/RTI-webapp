@@ -3,7 +3,8 @@
 
 import { h, button, attempt } from './ui/dom.js';
 import { home } from './ui/home.js';
-import { project, photos } from './ui/project.js';
+import { project } from './ui/project.js';
+import { photos } from './ui/photos.js';
 import { sphere, pallet } from './ui/marking.js';
 import { view } from './ui/view.js';
 import { cloth } from './ui/cloth.js';
@@ -36,6 +37,7 @@ async function show() {
   current = s;
   bar.replaceChildren(...[s.back !== undefined && button('', { icon: 'back', title: 'Back', onclick: () => go(s.back) }), h('h1', null, s.title), h('div', { cls: 'actions' }, s.actions ?? [])].filter(Boolean));
   document.body.classList.toggle('full', !!s.full);
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor;
   main.replaceChildren(s.el);
   page.setTitle(s.title);
   scrollTo(0, 0);

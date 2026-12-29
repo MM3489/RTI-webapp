@@ -34,6 +34,7 @@ const ICONS = {
   scissors: 'M6 5.500a2.200 2.200 0 1 0 .1 0zM6 14.100a2.200 2.200 0 1 0 .1 0zM8 8.700L20 17M8 15.300L20 7', sliders: 'M4 7h9M17 7h3M15 4.800v4.400M4 17h3M11 17h9M9 14.800v4.400',
   ar: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 7l4.500 2.500v5L12 17l-4.500-2.500v-5zM7.500 9.500L12 12l4.500-2.500M12 12v5', reset: 'M5 12a7 7 0 1 0 2.200-5M5 4v4h4',
   play: 'M8 5l11 7-11 7z', pause: 'M8 5v14M16 5v14', eye: 'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z',
+  eyeOff: 'M4 20L20 4M9.800 18.100c.700.300 1.400.400 2.200.400 6 0 9.500-6.500 9.500-6.500a16 16 0 0 0-3.200-4M14.500 6a9 9 0 0 0-2.500-.500C6 5.500 2.500 12 2.500 12a16 16 0 0 0 3.400 4.200',
   tilt: 'M9 4h6v16H9zM4 8v8M20 8v8', target: 'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 2v5M12 17v5M2 12h5M17 12h5', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', unlock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 6.800-1.200',
   gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.200 2.200M16.200 16.200l2.200 2.200M18.400 5.600l-2.200 2.200M7.800 16.200l-2.200 2.200', warn: 'M12 4l9 16H3zM12 10v4.500M12 17.300v.1',
   panel: 'M4 5h16v14H4zM4 13.500h16', wand: 'M5 19L16 8M14 4v3M19 9h-3M18.500 4.500l-1.600 1.600', palette: 'M12 3.500a8.500 8.500 0 1 0 0 17c1.500 0 1.800-1 1.300-2-.8-1.500.2-2.500 1.700-2.500h2c2 0 3.500-1.500 3.500-4 0-4.700-3.800-8.500-8.500-8.500zM8 11v.1M12 7.500v.1M16 10v.1', dome: 'M4 17a8 8 0 0 1 16 0zM12 9v2.500M8 12.500l1.200 1.200M16 12.500l-1.200 1.200', file: 'M7 3h7l4 4v14H7zM14 3v4h4', edit: 'M4 20l1-4L16 5l3 3L8 19z',
@@ -44,8 +45,8 @@ export function button(label, { icon: i, kind = '', onclick, disabled, title } =
   return h('button', { type: 'button', cls: `btn ${kind} ${label ? '' : 'only'}`, onclick, disabled, title, 'aria-label': label ? undefined : title }, i && icon(i), label && h('span', null, label));
 }
 
-export function link(label, { icon: i, href, note }) {
-  return h('a', { cls: 'btn', href }, i && icon(i), h('span', null, label, note && h('small', null, note)));
+export function link(label, { icon: i, href, note, kind = '' }) {
+  return h('a', { cls: `btn ${kind}`, href }, i && icon(i), h('span', null, label, note && h('small', null, note)));
 }
 
 /** options: [[value, label], …] or { value: label } */
@@ -108,17 +109,17 @@ export function dialog(title, build, { cls = '', dismiss = true } = {}) {
   });
 }
 
-export const alertBox = (title, text) => dialog(title, (close) => [h('p', null, text), h('div', { cls: 'row end' }, button('OK', { kind: 'primary', onclick: () => close() }))]);
-export const confirmBox = (title, text, action, kind = 'primary') => dialog(title, (close) => [h('p', null, text), h('div', { cls: 'row end' }, button('Cancel', { onclick: () => close(false) }), button(action, { kind, onclick: () => close(true) }))]);
+export const alertBox = (title, text) => dialog(title, (close) => [h('p', null, text), h('div', { cls: 'row end' }, button('OK', { kind: 'main', onclick: () => close() }))]);
+export const confirmBox = (title, text, action, kind = 'main') => dialog(title, (close) => [h('p', null, text), h('div', { cls: 'row end' }, button('Cancel', { onclick: () => close(false) }), button(action, { kind, onclick: () => close(true) }))]);
 export const promptBox = (title, value, action = 'Save') => dialog(title, (close) => {
   const i = h('input', { type: 'text', value, 'aria-label': title });
-  return h('form', { onsubmit: (e) => { e.preventDefault(); close(i.value.trim() || undefined); } }, i, h('div', { cls: 'row end' }, button('Cancel', { onclick: () => close() }), h('button', { cls: 'btn primary' }, action)));
+  return h('form', { onsubmit: (e) => { e.preventDefault(); close(i.value.trim() || undefined); } }, i, h('div', { cls: 'row end' }, button('Cancel', { onclick: () => close() }), h('button', { cls: 'btn main' }, action)));
 });
 
 /** A blocking progress card: { set(fraction, text), close(), signal } */
 export function busy(text, { cancel = false } = {}) {
   const p = progress(text), abort = new AbortController();
-  const el = h('div', { cls: 'busy' }, h('div', { cls: 'card' }, p.el, cancel && button('Cancel', { onclick: () => abort.abort() })));
+  const el = h('div', { cls: 'busy' }, h('div', null, p.el, cancel && button('Cancel', { onclick: () => abort.abort() })));
   (host ?? document.body).append(el);
   return { set: p.set, close: () => el.remove(), signal: abort.signal };
 }
@@ -143,7 +144,7 @@ export function offer(blob, name) {
     h('p', null, h('strong', null, name), h('br'), size(blob.size)),
     h('div', { cls: 'row end' },
       can && button('Share', { icon: 'share', onclick: async () => { try { await navigator.share({ files: [file] }); close(); } catch (e) { if (e.name !== 'AbortError') alertBox('Sharing failed', 'Save the file instead.'); } } }),
-      h('a', { cls: 'btn primary', href: url, download: name, onclick: () => setTimeout(close, 300) }, icon('import'), h('span', null, 'Save file'))),
+      h('a', { cls: 'btn main', href: url, download: name, onclick: () => setTimeout(close, 300) }, icon('import'), h('span', null, 'Save file'))),
   ]).finally(() => setTimeout(() => URL.revokeObjectURL(url), 60000));
 }
 
@@ -157,11 +158,44 @@ export function pick({ accept, multiple = false, folder = false } = {}) {
   });
 }
 
-/** Light directions seen from above (x right, y up), with rings at 30° and 60° elevation */
-export function lightPlot(dirs, { highlight, grey = new Set(), size: s = 92 } = {}) {
-  const r = 46, dot = (d, i) => svg('circle', { cx: 50 + d[0] * r, cy: 50 - d[1] * r, r: i === highlight ? 4.5 : 2.6, class: i === highlight ? 'dot on' : grey.has(i) ? 'dot off' : 'dot' });
-  return svg('svg', { viewBox: '0 0 100 100', width: s, height: s, class: 'plot', role: 'img', 'aria-label': `${dirs.filter(Boolean).length} light positions seen from above` },
-    ...[1, Math.cos(Math.PI / 6), Math.cos(Math.PI / 3)].map((f, k) => svg('circle', { cx: 50, cy: 50, r: r * f, class: k ? 'ring' : 'rim' })), ...dirs.flatMap((d, i) => (d ? [dot(d, i)] : [])));
+const TICKS = Array.from({ length: 72 }, (_, i) => { const a = (i * Math.PI) / 36, r = i % 9 ? (i % 3 ? 45.2 : 46.2) : 48; return `M${(50 + 44 * Math.cos(a)).toFixed(2)} ${(50 + 44 * Math.sin(a)).toFixed(2)}L${(50 + r * Math.cos(a)).toFixed(2)} ${(50 + r * Math.sin(a)).toFixed(2)}`; }).join('');
+
+/**
+ * The dome seen from above (x right, y up): one dot per light, rings at 30° and 60° above the cloth, ticks
+ * every 5° when there is room. `free`: directions of lights without a photo. `onpick(i)`: the user points at light i, with `hover` also without pressing.
+ */
+export function lightPlot(dirs, { highlight, grey = new Set(), free = [], size: s = 92, dot = s < 110 ? 2.2 : 1.7, onpick, hover = false } = {}) {
+  const r = 44, at = (d) => ({ cx: (50 + d[0] * r).toFixed(2), cy: (50 - d[1] * r).toFixed(2) });
+  const dots = dirs.map((d, i) => d && svg('circle', { ...at(d), r: dot }));
+  const el = svg('svg', { viewBox: '0 0 100 100', width: s, height: s, class: 'plot', role: 'img', 'aria-label': `${dirs.filter(Boolean).length} light positions seen from above` },
+    svg('path', { d: 'M6 50H94M50 6V94', class: 'axis' }), ...[Math.cos(Math.PI / 6), Math.cos(Math.PI / 3)].map((f) => svg('circle', { cx: 50, cy: 50, r: r * f, class: 'ring' })),
+    svg('path', { d: s < 110 ? 'M94 50h3M50 6v-3M6 50h-3M50 94v3' : TICKS, class: 'tick' }), svg('circle', { cx: 50, cy: 50, r, class: 'rim' }), ...free.map((d) => svg('circle', { ...at(d), r: dot * 1.2, class: 'dot free' })), ...dots.filter(Boolean));
+  el.light = (on, off = grey) => dots.forEach((e, i) => { if (!e) return; const now = i === on; e.setAttribute('class', `dot${now ? ' on' : off.has(i) ? ' off' : ''}`); e.setAttribute('r', now ? dot * 2 : dot); if (now) el.append(e); });
+  el.light(highlight);
+  if (onpick) {
+    let last = null;
+    const point = (e) => {
+      const b = el.getBoundingClientRect(), x = (((e.clientX - b.left) / b.width) * 100 - 50) / r, y = -(((e.clientY - b.top) / b.height) * 100 - 50) / r;
+      let best = null, near = Infinity;
+      dirs.forEach((d, i) => { if (d) { const q = (d[0] - x) ** 2 + (d[1] - y) ** 2; if (q < near) { near = q; best = i; } } });
+      if (best !== null && best !== last) { last = best; onpick(best); }
+    };
+    el.addEventListener('pointerdown', (e) => { last = null; el.setPointerCapture(e.pointerId); point(e); });
+    el.addEventListener('pointermove', (e) => { if (el.hasPointerCapture(e.pointerId) || (hover && e.pointerType === 'mouse')) point(e); });
+  }
+  return el;
+}
+
+let shownToast = null;
+/** Says what was just done, with a way back. Goes away by itself; returns a function that closes it. */
+export function toast(text, action, onaction, seconds = 10) {
+  shownToast?.();
+  const close = () => { clearTimeout(timer); el.remove(); if (shownToast === close) shownToast = null; };
+  const el = h('div', { cls: 'toast', role: 'status' }, h('span', null, text), action && h('button', { type: 'button', onclick: () => { close(); onaction(); } }, action));
+  const timer = setTimeout(close, seconds * 1000);
+  document.body.append(el);
+  shownToast = close;
+  return close;
 }
 
 /** Object URLs that are freed together */

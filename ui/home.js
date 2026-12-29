@@ -1,8 +1,25 @@
-import { h, icon, button, dialog, attempt, pick, urls, phone, isApple, installed } from './dom.js';
+import { h, button, dialog, attempt, pick, lightPlot, urls, phone, isApple, installed } from './dom.js';
 import { listProjects, storageUse } from '../lib/store.js';
-import { statusLine } from '../lib/project.js';
+import { statusLine, lightsAreCurrent } from '../lib/project.js';
 import { thumbnail } from '../lib/images.js';
 import { importFiles, makeDemo } from './importing.js';
+import { builtInLights } from './domestate.js';
+import { Damask } from './damask.js';
+
+/** The dome from above with a cloth in it. Its lights go round once, then the light follows the pointer. */
+async function domeStart() {
+  const { directions } = await builtInLights(), cloth = h('canvas', { 'aria-hidden': 'true' }), damask = new Damask(cloth);
+  let at = -1, raf = 0, stop = false;
+  const show = (i) => { if (i === at) return; at = i; plan.light(i); damask.light(directions[i]); };
+  const plan = lightPlot(directions, { size: 400, dot: 1.05, hover: true, onpick: (i) => { stop = true; show(i); } }), el = h('div', { cls: 'dome dome-start' }, plan, cloth);
+  const off = (d) => Math.hypot(d[0] + 0.25, d[1] - 0.68, d[2] - 0.69), rest = directions.reduce((b, d, i) => (off(d) < off(directions[b]) ? i : b), 0); // where the figure shows well
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) show(rest); else {
+    const t0 = performance.now(), run = (t) => { if (stop) return; const n = Math.floor((t - t0) / 55); if (n >= directions.length) { show(rest); return; } show(Math.max(0, n)); raf = requestAnimationFrame(run); };
+    show(0);
+    raf = requestAnimationFrame(run);
+  }
+  return { el, close: () => { stop = true; cancelAnimationFrame(raf); } };
+}
 
 export async function home({ go }) {
   const pictures = urls();
@@ -28,21 +45,24 @@ export async function home({ go }) {
   const page = { title: 'relightCam', actions, close: () => pictures.free() };
 
   if (!projects.length) {
-    return { ...page, el: h('div', { cls: 'page empty' }, icon('dome'), h('h2', null, 'No scans yet'),
-      h('p', null, phone() ? 'Take a series of photos with a moving light, import a scan, or try the demo first.' : 'Import the photos of a scan, or try the demo first.'),
-      button('Import a scan', { kind: 'primary', icon: 'import', onclick: importMenu }),
-      phone() && button('New capture', { icon: 'camera', onclick: () => go('capture') }),
-      button('Try the demo textile', { icon: 'wand', onclick: async () => open(await makeDemo('textile')) }),
-      h('a', { href: '#/help' }, 'How it works')) };
+    const start = await domeStart();
+    return { ...page, close: () => { start.close(); pictures.free(); }, el: h('div', { cls: 'start' }, start.el, h('div', { cls: 'words' },
+      h('h2', null, 'Move the light over your textile'),
+      h('p', null, 'Take one photo per light. relightCam turns them into an image you can relight, measure and drape in 3D.'),
+      h('div', { cls: 'row' }, button('Import a scan', { kind: 'main', icon: 'import', onclick: importMenu }),
+        phone() && button('New capture', { icon: 'camera', onclick: () => go('capture') }),
+        button('Try the demo textile', { onclick: async () => open(await makeDemo('textile')) })),
+      h('p', null, h('a', { href: '#/help' }, 'How it works')))) };
   }
 
   const cards = projects.map((p) => {
-    const img = h('img', { alt: '' });
-    p.thumbnailSource().then((b) => b && thumbnail(b, 480)).then((b) => { if (b) img.src = pictures.of(b); }).catch(() => {});
-    return h('a', { cls: 'card', href: `#/p/${p.id}` }, h('div', { cls: 'thumb' }, img), h('div', null, h('strong', null, p.meta.name), h('small', null, statusLine(p.meta))));
+    const img = h('img', { alt: '' }), m = p.meta;
+    p.thumbnailSource().then((b) => b && thumbnail(b, 640)).then((b) => { if (b) img.src = pictures.of(b); }).catch(() => {});
+    return h('li', null, h('a', { cls: 'scan', href: `#/p/${p.id}` }, h('div', { cls: 'photo-box' }, img), h('div', null, h('strong', null, m.name), h('small', null, statusLine(m))),
+      lightsAreCurrent(m) && lightPlot(m.highlights.map((x) => (x.valid ? x.dir : null)), { grey: new Set(m.excluded), size: 52 })));
   });
   const use = await storageUse();
   const foot = h('p', { cls: 'hint' }, use?.used ? `${projects.length} ${projects.length === 1 ? 'scan' : 'scans'}, ${Math.max(1, Math.round(use.used / 1e6))} MB, stored in this browser only. ` : 'Scans are stored in this browser only. ',
     isApple() && !installed() ? 'Safari deletes them after 7 days without a visit, unless you add relightCam to the Home Screen (Share › Add to Home Screen). ' : '', 'Save a backup from the scan’s own page to keep it for good.');
-  return { ...page, el: h('div', { cls: 'page wide' }, h('div', { cls: 'cards' }, cards), foot) };
+  return { ...page, el: h('div', { cls: 'scans' }, h('ul', null, cards), foot) };
 }

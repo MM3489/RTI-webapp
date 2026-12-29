@@ -5,6 +5,8 @@ import { Camera } from '../lib/camera.js';
 import { sleep } from '../lib/midi.js';
 import { createProject, getProject, settings } from '../lib/store.js';
 import { newMeta, timestampName, applyLights } from '../lib/project.js';
+import { rememberRTI } from '../lib/photoset.js';
+import { lightsFile } from '../lib/lp.js';
 import { thumbnail } from '../lib/images.js';
 
 const INTERVALS = [[0, 'Manual'], [1, 'Every 1 s'], [2, 'Every 2 s'], [3, 'Every 3 s'], [5, 'Every 5 s'], ['dome', 'Light dome']];
@@ -28,7 +30,7 @@ export async function capture({ go }, id) {
       if (!dome.connected) return 'Light dome: not connected yet. Connect the dome with a USB data cable, then tap the dome row below.';
       return `Light dome: frame ${dome.ready ? 'the object (no sphere needed: the light file gives the directions)' : 'the object and the sphere'}${dome.previewOn ? ` with LED ${dome.previewLED + 1} on` : ''}, then Lock. Hold the phone upright. The red button lights each LED in turn and takes one photo per LED.`;
     }
-    return `Tripod · dark room · glossy black sphere in view. Lock, then move a hand-held light around the object between shots: low and high, all directions, same distance.${isApple() ? ' Safari can’t lock the focus and exposure of an iPhone, so the relightCam app gives better scans.' : ''}`;
+    return `Use a tripod and a dark room, with a glossy black sphere in view. Lock, then move a hand-held light around the object between shots: low and high, all directions, same distance.${isApple() ? ' Safari can’t lock the focus and exposure of an iPhone, so the relightCam app gives better scans.' : ''}`;
   }
 
   function lockText() {
@@ -41,13 +43,13 @@ export async function capture({ go }, id) {
   function show() {
     count.textContent = `${photos()} photos`;
     const s = camera.settings, ms = camera.exposureMS;
-    info.textContent = [video.videoWidth && `${video.videoWidth}×${video.videoHeight}`, ms && `${ms.toFixed(ms < 10 ? 1 : 0)} ms`, s.iso && `ISO ${Math.round(s.iso)}`].filter(Boolean).join(' · ');
+    info.textContent = [video.videoWidth && `${video.videoWidth} × ${video.videoHeight}`, ms && `${ms.toFixed(ms < 10 ? 1 : 0)} ms`, s.iso && `ISO ${Math.round(s.iso)}`].filter(Boolean).join(', ');
   }
 
   function render() {
     const locked = !!camera.locked, on = !!camera.track, zoom = range('zoom'), ev = range('exposureCompensation'), focus = range('focusDistance');
     controls.replaceChildren(...[
-      domeMode() && h('button', { type: 'button', cls: 'btn dome-row', disabled: !!running, onclick: async () => { if (!dome.midi.access) await attempt(() => dome.midi.connect()); await domeSettings(); dome.showPreview(); say(hintText()); render(); } }, icon('dome'), h('span', null, dome.connected ? `${dome.ledCount} LEDs · ${dome.midi.summary}` : 'Light dome: tap to connect'), icon('gear')),
+      domeMode() && h('button', { type: 'button', cls: 'btn dome-row', disabled: !!running, onclick: async () => { if (!dome.midi.access) await attempt(() => dome.midi.connect()); await domeSettings(); dome.showPreview(); say(hintText()); render(); } }, icon('dome'), h('span', null, dome.connected ? `${dome.ledCount} LEDs, ${dome.midi.summary}` : 'Light dome: tap to connect'), icon('gear')),
       zoom && slider('Zoom', { min: zoom.min, max: zoom.max, step: zoom.step || 0.1, value: camera.settings.zoom ?? 1, format: (v) => `${v.toFixed(1)}×`, disabled: locked || !!running || photos() > 0, oninput: (v) => camera.tryApply({ zoom: v }) }),
       ev && slider('Brightness', { min: ev.min, max: ev.max, step: ev.step || 0.1, value: camera.settings.exposureCompensation ?? 0, format: (v) => v.toFixed(1), disabled: locked || !!running, oninput: (v) => camera.tryApply({ exposureCompensation: v }) }),
       focus && slider('Focus', { min: focus.min, max: Math.min(focus.max, 2), step: focus.step || 0.01, value: Math.min(camera.settings.focusDistance ?? focus.min, 2), format: (v) => `${(v * 100).toFixed(0)} cm`, disabled: locked || !!running, oninput: (v) => camera.tryApply({ focusMode: 'manual', focusDistance: v }) }),
@@ -91,12 +93,14 @@ export async function capture({ go }, id) {
       if (!meta.frames.length) { meta.frameWidth = w; meta.frameHeight = hh; } else if (w !== meta.frameWidth || hh !== meta.frameHeight) throw new Error('The phone was turned, so this photo doesn’t match the others. Turn it back and go on.');
       const s = camera.settings;
       meta.setup ??= { width: w, height: hh, zoom: s.zoom ?? 1, device: `web ${camera.track?.label ?? ''}`.trim(), ...(s.colorTemperature && camera.locked?.whiteBalance === 'locked' ? { colorTemperature: s.colorTemperature, whiteBalance: [s.colorTemperature] } : {}) };
+      const files = new Map([[`frames/${name}`, blob]]);
+      rememberRTI(meta);
       meta.frames.push(name);
       if (led !== undefined) {
         (meta.leds ??= {})[name] = led;
-        if (dome.ready) applyLights(meta, dome.lights);
+        if (dome.ready && applyLights(meta, dome.lights).count) files.set('lights.lp', lightsFile(dome.lights));
       }
-      await p.putAll(new Map([[`frames/${name}`, blob]]));
+      await p.putAll(files);
       const t = await thumbnail(blob, 160);
       last.replaceChildren(h('img', { src: pictures.of(t), alt: 'Last photo' }));
       show();
@@ -156,7 +160,7 @@ export async function capture({ go }, id) {
   };
   render();
   begin();
-  const done = button('Done', { kind: 'primary', onclick: () => attempt(async () => { running?.abort(); await saving.catch(() => {}); go(p ? `p/${p.id}` : ''); }) });
+  const done = button('Done', { kind: 'main', onclick: () => attempt(async () => { running?.abort(); await saving.catch(() => {}); go(p ? `p/${p.id}` : ''); }) });
   return { title: 'Capture', back: id ? `p/${id}` : '', full: true, el, actions: [done],
     leave: async () => !running || confirmBox('Stop capturing?', 'The photos taken so far are kept.', 'Stop'),
     close: () => { closed = true; running?.abort(); clearInterval(ticking); dome.midi.removeEventListener('change', changed); if (domeMode() && dome.midi.access) dome.midi.allOff(dome.ledCount); camera.stop(); awake?.release().catch(() => {}); sound?.close(); setTimeout(() => pictures.free(), 2000); } };

@@ -11,6 +11,7 @@ Everything is calculated on the device itself. Photos and scans stay in the brow
 |---|---|---|---|
 | Scan with the light dome | no, use the iPhone app | yes, over USB MIDI | no, import the photos |
 | Import photos, scans and `.lp` files | yes | yes | yes |
+| Remove photos from a scan, or add them in between | yes | yes | yes |
 | Light directions, calibration pallet, PTM/HSH, normal map | yes | yes | yes |
 | Relightable image and 3D cloth | yes | yes | yes |
 | AR | the cloth as a still 3D model | live, on phones with ARCore | no |
@@ -28,6 +29,16 @@ visit**, unless the page is on the Home Screen (Share › Add to Home Screen). S
 In Files, open On My iPhone › relightCam › Projects, hold a scan and choose Compress. Import that `.zip` here.
 A backup made here goes back the same way: unzip it into that folder.
 
+## Remove or add photos
+
+Open a scan and choose *View and edit photos*. Tap a photo to see it with its light, to leave it out of the RTI or to
+delete it (with *Select* or Shift for several at once). The + on either side adds photos at that spot.
+
+Every photo keeps the light it was taken with. In a dome scan an open place shows which LED has no photo; a photo
+put there gets that LED's direction. Where no LED is open, the app asks which one lit the photo. In a scan with a
+sphere, the light is found on the sphere in the new photos. New photos need the same proportions as the others,
+and the camera must not have moved. Rebuild the RTI afterwards; the scan says so when it is out of date.
+
 ## Put it online
 
 There is no build step: the repository is the site.
@@ -35,6 +46,8 @@ There is no build step: the repository is the site.
 1. Settings › Pages.
 2. Source: *Deploy from a branch*. Branch: `main`, folder `/ (root)`. Save.
 3. After a minute or two it is at <https://mm3489.github.io/RTI-webapp/>.
+
+Doesn't it start? Choose the source again and save, or change something on `main`: both start a build.
 
 Every change on `main` goes online by itself. The camera and MIDI only work over https, which Pages provides.
 
@@ -53,4 +66,5 @@ once on the real dome: stand a pin upright in the middle with LED 1 on, and comp
 GPL-3.0-or-later, see [LICENSE](LICENSE). This is a changed version of
 [relightCam for iOS](https://github.com/JoukeVerlinden/relightcam-ios) by Jouke Verlinden (University of Antwerp),
 which ports parts of [relight](https://github.com/cnr-isti-vclab/relight) by CNR-ISTI. `openlime/` holds
-[OpenLIME](https://github.com/cnr-isti-vclab/openlime) 1.2.6 (GPL-3.0). All credits are in the app under How it works › Credits.
+[OpenLIME](https://github.com/cnr-isti-vclab/openlime) 1.2.6 (GPL-3.0), and `assets/fonts/` the typeface
+[Sofia Sans](https://github.com/lettersoup/Sofia-Sans) (SIL Open Font License 1.1). All credits are in the app under How it works › Credits.

@@ -38,10 +38,10 @@ export async function sphere(_, id) {
   function render() {
     panel.replaceChildren(
       detecting ? working.el : !stage.ready ? wait.el : shown() ? h('div', { cls: 'summary' }, lightPlot(meta.highlights.map((x) => (x.valid ? x.dir : null)), { grey: new Set(meta.excluded) }),
-        h('div', null, h('strong', null, `${P.usableIndices(meta).length} of ${meta.frames.length} photos have a usable highlight`), hint('Green rings mark highlights. If any sit off the sphere’s reflection, refine the circle and detect again, or exclude photos in the Photos list.')))
+        h('div', null, h('strong', null, `${P.usableIndices(meta).length} of ${meta.frames.length} photos have a usable highlight`), hint('Green rings mark highlights. If any sit off the sphere’s reflection, refine the circle and detect again, or leave photos out in Photos.')))
         : hint('Drag the yellow circle onto the shiny sphere and drag the handle to match its edge. Zoom in for precision.'),
       h('label', { cls: 'field' }, h('span', null, 'Sphere diameter in mm (gives real size)'), diameter),
-      h('div', { cls: 'row' }, button('Zoom to sphere', { icon: 'target', disabled: !stage.ready, onclick: () => stage.zoomTo([c.cx, c.cy], 2 * c.r) }), button('Detect lights', { icon: 'sun', kind: 'primary', disabled: !stage.ready || detecting, onclick: detect })));
+      h('div', { cls: 'row' }, button('Zoom to sphere', { icon: 'target', disabled: !stage.ready, onclick: () => stage.zoomTo([c.cx, c.cy], 2 * c.r) }), button('Detect lights', { icon: 'sun', kind: 'main', disabled: !stage.ready || detecting, onclick: detect })));
   }
   const detect = () => attempt(async () => {
     detecting = true;
@@ -51,6 +51,8 @@ export async function sphere(_, id) {
       const found = await runJob('detect', { frames: await framesOf(p), sphere: circle, frameWidth: W, frameHeight: H }, (f) => working.set(f), abort.signal);
       Object.assign(meta, { sphere: circle, highlights: found, excluded: [] });
       delete meta.lightsFrom;
+      if (meta.ledsGuessed) { delete meta.leds; delete meta.ledsGuessed; }
+      if (meta.rti) meta.rti.photos = []; // made with other directions
       await p.save();
     } finally { detecting = false; wasShown = shown(); render(); stage.render(); }
   });
@@ -98,7 +100,7 @@ export async function pallet(_, id) {
       : isReference() ? 'This scan is the reference for later scans. That makes scans comparable, but it isn’t absolute colour.'
         : `Colours read from ${c.photosUsed} photos. To correct them, import the card’s measured values or use this scan as the reference (Reference colours).`;
     const k = r && o.length ? K.luminance(o[0]) / Math.max(K.luminance(K.linearFromLab(r.lab[0])), 1e-6) : 1; // the reference at the photo's exposure
-    return [h('strong', null, `50 mm = ${px.toFixed(0)} px · ${c.mmPerPixel.toFixed(4)} mm per pixel · photo is ${(c.mmPerPixel * W).toFixed(0)} mm wide`),
+    return [h('strong', null, `50 mm = ${px.toFixed(0)} px, so ${c.mmPerPixel.toFixed(4)} mm per pixel. The photo is ${(c.mmPerPixel * W).toFixed(0)} mm wide`),
       o.length > 0 && h('div', { cls: 'swatches' }, o.map((rgb, i) => h('span', { title: K.LAYOUT.names[i] }, swatch(rgb), f && r && swatch(K.applyFit(f, rgb)), f && r && swatch(K.linearFromLab(r.lab[i]).map((v) => v * k))))),
       o.length > 0 && hint(text)];
   }
@@ -108,7 +110,7 @@ export async function pallet(_, id) {
       message && !reading && warning(message),
       h('div', { cls: 'row' }, button('Zoom to marks', { icon: 'target', disabled: !stage.ready, onclick: () => stage.zoomTo([(pose.left[0] + pose.right[0]) / 2, (pose.left[1] + pose.right[1]) / 2], K.markDistancePX(pose), 0.6) }),
         button('Reference colours', { icon: 'palette', disabled: reading, onclick: referenceMenu }),
-        button('Read pallet', { icon: 'target', kind: 'primary', disabled: !stage.ready || reading || !K.poseIsValid(pose), onclick: read }))].flat().filter(Boolean));
+        button('Read pallet', { icon: 'target', kind: 'main', disabled: !stage.ready || reading || !K.poseIsValid(pose), onclick: read }))].flat().filter(Boolean));
   }
 
   const read = () => attempt(async () => {
@@ -152,7 +154,7 @@ export async function pallet(_, id) {
       }) }),
       button('Use this scan as the reference', { icon: 'pin', disabled: !current() || !own().observed.length, onclick: () => close(() => setReference(K.referenceFromScan(own().observed, meta.name))) }),
       reference && button('Forget the reference', { icon: 'close', onclick: () => close(async () => { settings.set('whiteBalance', null); await setReference(null); }) }),
-      meta.pallet && button('Remove this scan’s calibration', { icon: 'trash', kind: 'danger', onclick: () => close(async () => { delete meta.pallet; message = null; await p.save(); render(); stage.render(); }) }))]);
+      meta.pallet && button('Remove this scan’s calibration', { icon: 'trash', onclick: () => close(async () => { delete meta.pallet; message = null; await p.save(); render(); stage.render(); }) }))]);
     if (run) await attempt(run);
   }
 

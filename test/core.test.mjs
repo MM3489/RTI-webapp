@@ -12,7 +12,7 @@ import { buildRTI, renderRTI } from '../lib/builder.js';
 import { zipBlob, readZip, crc32 } from '../lib/zip.js';
 import { detectAll } from '../lib/detect.js';
 import { demoScene } from '../lib/synthetic.js';
-import { newMeta, applyLights, usableIndices, takePallet, needsRebuild } from '../lib/project.js';
+import { newMeta, applyLights, usableIndices, takePallet, rebuildReason } from '../lib/project.js';
 import { classify, readRTI, readProject, rtiExport, captureExport, projectExport, readLP } from '../lib/exchange.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -126,7 +126,7 @@ test('lights from a file, exclusions, and handing on a calibration', () => {
   const n = { ...m, setup: { ...setup, whiteBalance: [1.5, 1, 2.6] } };
   assert.ok(takePallet(n, other) && !n.pallet.fit && n.pallet.mmPerPixel === 0.1);
   n.rti = { date: '2020-01-01T00:00:00Z' };
-  assert.ok(needsRebuild(n));
+  assert.equal(rebuildReason(n), 'pallet');
 });
 
 test('exports come back in: RTI, photos + .lp, and a whole project', async () => {

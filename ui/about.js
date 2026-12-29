@@ -19,22 +19,24 @@ export function help() {
     section('Calibration pallet (optional)', h('p', null, 'The pallet gives the RTI its real size and corrected colours. Push it into the dome and scan it once. In the scan, choose Mark the pallet, put L and R on the two checkered corners (50 mm apart) and tap Read pallet.'),
       h('p', null, 'Colours need a reference: import the measured values of the card (CIELAB, D50, 2°) as a .csv, or use one scan as the reference for the others. The second makes scans comparable, but says nothing about absolute colour.'),
       h('p', null, 'Then take the pallet out. Next scans can use the same calibration as long as the zoom and the height of the camera stay the same.')),
+    section('Remove or add photos', h('p', null, 'In a scan, choose View and edit photos. Tap a photo to see it with its light, leave it out of the RTI or delete it. Tap the + beside it to add photos at that spot; an open place shows which LED has no photo yet. Then rebuild the RTI.')),
     section('Process and view', h('p', null, 'Set the light directions, build the RTI, then explore it: drag to move the light, or drape the textile in the 3D cloth viewer.'),
       h('p', null, 'For the highest quality, export the photos with the .lp file and process them in RelightLab on a desktop.')),
     section('Your data', h('p', null, 'Everything is calculated on this device. Photos and scans are stored in this browser and never uploaded. Clearing the browser’s data removes them, so save a backup of scans you want to keep.')),
     section(null, h('a', { cls: 'btn', href: '#/credits' }, icon('file'), h('span', null, 'Credits and licenses')))) };
 }
 
-const credit = (name, by, what, license, url) => h('div', { cls: 'credit' }, h('strong', null, name), h('small', null, by), h('p', null, what), h('small', null, license, ' · ', a(url, 'Website')));
+const credit = (name, by, what, license, url) => h('div', { cls: 'credit' }, h('strong', null, name), h('small', null, by), h('p', null, what), h('small', null, license, '. ', a(url, 'Website')));
 const method = (topic, citation) => h('div', { cls: 'credit' }, h('strong', null, topic), h('p', null, citation));
 
 export function credits() {
   return { title: 'Credits', back: 'help', el: h('div', { cls: 'page text' },
     section(null, h('p', null, 'relightCam for the web is a port of ', a('https://github.com/JoukeVerlinden/relightcam-ios', 'relightCam for iOS'), ', developed by Jouke Verlinden at the University of Antwerp. It was changed in 2026: rewritten for the browser, with import of photos, a light file per scan and the calibration pallet.'),
-      h('p', null, 'relightCam is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3 or later. It comes with ABSOLUTELY NO WARRANTY. ', a('LICENSE', 'Read the license'), ' · ', a('https://github.com/MM3489/RTI-webapp', 'Source code'))),
+      h('p', null, 'relightCam is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3 or later. It comes with ABSOLUTELY NO WARRANTY. ', a('LICENSE', 'Read the license'), ' or the ', a('https://github.com/MM3489/RTI-webapp', 'source code'), '.')),
     section('Built on',
       credit('relight', 'CNR-ISTI Visual Computing Lab', 'The capture-to-RTI pipeline that relightCam ports: highlight detection on the sphere, PTM and HSH fitting, and the web format.', 'Core LGPL-3.0, GPL-3.0 components', 'https://github.com/cnr-isti-vclab/relight'),
-      credit('OpenLIME 1.2.6', 'CNR-ISTI Visual Computing Lab and CRS4 Visual and Data-intensive Computing Group', 'The web viewer included in RTI exports.', 'GPL-3.0', 'https://github.com/cnr-isti-vclab/openlime')),
+      credit('OpenLIME 1.2.6', 'CNR-ISTI Visual Computing Lab and CRS4 Visual and Data-intensive Computing Group', 'The web viewer included in RTI exports.', 'GPL-3.0', 'https://github.com/cnr-isti-vclab/openlime'),
+      credit('Sofia Sans', 'The Sofia Sans Project Authors', 'The typeface of this app.', 'SIL Open Font License 1.1', 'https://github.com/lettersoup/Sofia-Sans')),
     section('Methods',
       method('Polynomial texture maps (PTM)', 'T. Malzbender, D. Gelb, H. Wolters. Polynomial texture maps. SIGGRAPH 2001.'),
       method('Hemispherical harmonics (HSH)', 'P. Gautron, J. Křivánek, S. Pattanaik, K. Bouatouch. A novel hemispherical basis for accurate and efficient rendering. EGSR 2004.'),

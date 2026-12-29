@@ -78,9 +78,9 @@ export async function cloth(_, id) {
   }
 
   const tip = () => {
-    if (v?.ar) return s.lightMode === 'headlamp' ? 'Headlamp: the light comes from your phone. Walk around the textile to relight it.' : 'Drag the cloth to move it · hold to pin · drag beside it to turn it.';
-    if (s.support === 'board') return 'Drag to turn the board · pinch or scroll to zoom · drag the light dome to move the lamp.';
-    return { move: 'Drag the cloth to move it · hold to pin · tap a pin to remove it · drag beside it to turn around.', pin: 'Tap the cloth to pin it · drag a point and let go on the form to pin it there · tap a pin to remove it.', smooth: 'Stroke over the cloth to smooth it onto the form, like pressing it flat by hand.' }[tool];
+    if (v?.ar) return s.lightMode === 'headlamp' ? 'Headlamp: the light comes from your phone. Walk around the textile to relight it.' : 'Drag the cloth to move it, hold to pin it. Drag beside it to turn it.';
+    if (s.support === 'board') return 'Drag to turn the board, pinch or scroll to zoom. Drag the light dome to move the lamp.';
+    return { move: 'Drag the cloth to move it, hold to pin it, tap a pin to remove it. Drag beside it to turn around.', pin: 'Tap the cloth to pin it, tap a pin to remove it. Drag a point and let go on the form to pin it there.', smooth: 'Stroke over the cloth to smooth it onto the form, like pressing it flat by hand.' }[tool];
   };
 
   async function setTilt(m) {
@@ -121,7 +121,7 @@ export async function cloth(_, id) {
       const { size: z, note } = sample(), width = h('input', { type: 'text', inputmode: 'decimal', placeholder: 'Width in cm', 'aria-label': 'Width in cm' });
       list.replaceChildren(
         h('section', null, h('h3', null, 'Fabric'),
-          slider('Grain angle', { min: 0, max: 90, step: 1, value: s.grainAngle, format: (x) => `${x}°${Math.abs(x - 45) < 1 ? ' · bias' : ''}`, oninput: (x) => { s.grainAngle = x; } }),
+          slider('Grain angle', { min: 0, max: 90, step: 1, value: s.grainAngle, format: (x) => `${x}°${Math.abs(x - 45) < 1 ? ' (bias)' : ''}`, oninput: (x) => { s.grainAngle = x; } }),
           hint('0° = warp vertical (straight grain). 45° = cut on the bias: the fabric stretches and clings more.'),
           select('Tiling', S.TILINGS, s.tiling, (x) => { s.tiling = x; show(); }),
           s.tiling !== 'off' && [slider('Panel width', { min: 0.2, max: 1.6, step: 0.05, value: s.panelWidth, format: (x) => `${Math.round(x * 100)} cm`, oninput: (x) => { s.panelWidth = x; } }),
@@ -187,7 +187,7 @@ export async function cloth(_, id) {
     const url = URL.createObjectURL(new Blob([await model()], { type: 'model/vnd.usdz+zip' }));
     // Quick Look only opens from a tap on a link that holds a picture
     await dialog('The model is ready', (close) => [hint('In AR the textile keeps its shape and colours, but the light no longer follows the scan: AR Quick Look can’t relight an RTI.'),
-      h('a', { rel: 'ar', href: url, cls: 'btn primary ar-link', onclick: () => setTimeout(close, 1500) }, h('img', { src: 'assets/icon-192.png', alt: 'Open in AR', width: 48, height: 48 }))]);
+      h('a', { rel: 'ar', href: url, cls: 'btn main ar-link', onclick: () => setTimeout(close, 1500) }, h('img', { src: 'assets/icon-192.png', alt: 'Open in AR', width: 48, height: 48 }))]);
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
