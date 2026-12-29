@@ -1,7 +1,8 @@
 // The photos of a scan as a contact sheet: look at one under its own light, leave photos out, delete them,
 // and add photos at any place. The plan of the dome and the sheet show the same selection.
 
-import { h, icon, button, dialog, attempt, busy, pick, hint, warning, lightPlot, toast, urls } from './dom.js';
+import { h, icon, button, dialog, attempt, busy, pick, hint, warning, toast, urls } from './dom.js';
+import { lightPlot } from './plan.js';
 import { getProject } from '../lib/store.js';
 import * as P from '../lib/project.js';
 import * as S from '../lib/photoset.js';
@@ -15,7 +16,7 @@ const path = (name) => `frames/${name}`;
 
 export async function photos({ page }, id) {
   const p = await getProject(id), { meta } = p, pictures = urls(), small = new Map();
-  if (!meta.frames.length && P.isImportedRTI(meta)) return { title: 'Photos', back: `p/${id}`, el: h('div', { cls: 'page' }, hint('An imported RTI has no photos.')) };
+  if (!meta.frames.length && P.isImportedRTI(meta)) return { title: 'Photos', over: meta.name, back: `p/${id}`, el: h('div', { cls: 'page' }, hint('An imported RTI has no photos.')) };
   const lp = await lightsOf(p).catch(() => null); // directions of the LEDs, for the photos that are added
   let at = 0, chosen = null, cells = [], plan = null, closed = false, said = () => {}; // chosen = places while selecting several photos
 
@@ -125,7 +126,7 @@ export async function photos({ page }, id) {
     rows.push(h('li', null, h('button', { type: 'button', cls: 'open-place', onclick: () => add(meta.frames.length) }, h('i', null, icon('plus')), h('span', null, 'Add photos'))));
     grid.replaceChildren(...rows);
     const free = lp && meta.lightsFrom ? lp.directions.filter((_, n) => !taken.has(n)) : [];
-    plan = lit() ? lightPlot(meta.highlights.map((x) => (x.valid ? x.dir : null)), { free, size: 200, onpick: (i) => { if (chosen) return; select(i); cells[i].scrollIntoView({ block: 'nearest' }); } }) : null;
+    plan = lit() ? lightPlot(meta.highlights.map((x) => (x.valid ? x.dir : null)), { free, size: 200, label: (i) => (ledOf(i) ?? i) + 1, onpick: (i) => { if (chosen) return; select(i); cells[i].scrollIntoView({ block: 'nearest' }); } }) : null;
     pair.classList.toggle('alone', !plan);
     pair.hidden = !meta.frames.length;
     pair.replaceChildren(...[h('div', { cls: 'photo-box', style: { aspectRatio: `${meta.frameWidth || 4} / ${meta.frameHeight || 3}` } }, big), plan].filter(Boolean));
@@ -250,7 +251,6 @@ export async function photos({ page }, id) {
   });
 
   render();
-  page.setTitle('Photos');
-  return { title: 'Photos', back: `p/${id}`, el, actions: [several], close: () => { closed = true; said(); // undo belongs to this screen
+  return { title: 'Photos', over: meta.name, sub: 'Look at each photo with its light, leave photos out, delete them or add new ones.', back: `p/${id}`, el, actions: [several], close: () => { closed = true; said(); // undo belongs to this screen
     clearTimeout(resting); seen.disconnect(); pictures.free(); if (large) URL.revokeObjectURL(large); } };
 }

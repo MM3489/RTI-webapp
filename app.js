@@ -1,5 +1,5 @@
 // Routes the address (#/…) to a screen. A screen is a function (app, ...parts) that returns
-// { title, el, back?, actions?, full?, close?, leave? }.
+// { title, el, over?, sub?, back?, actions?, full?, close?, leave? }.
 
 import { h, button, attempt } from './ui/dom.js';
 import { home } from './ui/home.js';
@@ -22,7 +22,7 @@ function route(path) {
 }
 
 const go = (path, again = false) => { if (again && location.hash.replace(/^#\/?/, '') === path) show(); else location.hash = `#/${path}`; };
-const page = { setTitle(t) { document.title = t === 'relightCam' ? t : `${t} · relightCam`; const e = bar.querySelector('h1'); if (e) e.textContent = t; } };
+const page = { setTitle(t) { document.title = t === 'relightCam' ? t : `${t} · relightCam`; const e = document.querySelector('h1'); if (e) e.textContent = t; } };
 
 async function show() {
   const path = location.hash.replace(/^#\/?/, '');
@@ -35,10 +35,11 @@ async function show() {
   if (mine !== turn) { s?.close?.(); return; }
   if (!s) { if (path) go(''); return; }
   current = s;
-  bar.replaceChildren(...[s.back !== undefined && button('', { icon: 'back', title: 'Back', onclick: () => go(s.back) }), h('h1', null, s.title), h('div', { cls: 'actions' }, s.actions ?? [])].filter(Boolean));
+  bar.replaceChildren(...[s.back !== undefined && button('', { icon: 'back', title: 'Back', onclick: () => go(s.back) }), s.full && h('h1', null, s.title), h('div', { cls: 'actions' }, s.actions ?? [])].filter(Boolean));
   document.body.classList.toggle('full', !!s.full);
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor;
-  main.replaceChildren(s.el);
+  // a page opens like a page of the dome's booklet: where you are, a thin title, one line of explanation
+  main.replaceChildren(s.full ? s.el : h('div', { cls: 'sheet' }, !!s.over && h('header', { cls: 'head' }, h('p', { cls: 'over' }, s.over), h('h1', null, s.title), s.sub && h('p', { cls: 'sub' }, s.sub)), s.el));
   page.setTitle(s.title);
   scrollTo(0, 0);
 }

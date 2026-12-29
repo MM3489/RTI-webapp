@@ -1,4 +1,5 @@
-import { h, button, link, select, hint, warning, progress, dialog, confirmBox, promptBox, alertBox, attempt, busy, offer, pick, lightPlot, urls, phone } from './dom.js';
+import { h, icon, button, link, select, hint, warning, progress, dialog, confirmBox, promptBox, alertBox, attempt, busy, offer, pick, urls, phone } from './dom.js';
+import { lightPlot } from './plan.js';
 import { getProject, listProjects } from '../lib/store.js';
 import * as P from '../lib/project.js';
 import { rtiExport, captureExport, projectExport } from '../lib/exchange.js';
@@ -15,7 +16,7 @@ const VIEWER = ['index.html', 'openlime.min.js', 'skin.css', 'skin.svg'];
 
 export async function project({ go, page }, id) {
   const p = await getProject(id);
-  if (!p) return { title: 'Not found', back: '', el: h('div', { cls: 'page' }, h('p', null, 'This scan isn’t on this device any more.')) };
+  if (!p) return { title: 'Not found', over: 'Scan', back: '', el: h('div', { cls: 'page' }, h('p', null, 'This scan isn’t on this device any more.')) };
   const { meta } = p, pictures = urls(), root = h('div', { cls: 'scan-page' });
   let basis = meta.rti?.basis ?? 'hsh', side = [1024, 1536, 2048].find((v) => v >= Math.max(meta.rti?.width ?? 1536, meta.rti?.height ?? 0)) ?? 2048, others = [], abort = null;
   const img = h('img', { alt: '' });
@@ -53,15 +54,15 @@ export async function project({ go, page }, id) {
     const mm = P.framePixelSizeMM(meta), plan = P.lightsAreCurrent(meta) && lightPlot(meta.highlights.map((x) => (x.valid ? x.dir : null)), { grey: new Set(meta.excluded), size: 200 });
     const out = meta.excluded.length;
     return h('section', { cls: 'about-scan' },
-      h('div', { cls: `pair ${plan ? '' : 'alone'}` }, imported ? h('div', { cls: 'photo-box' }, img) : h('a', { cls: 'photo-box', href: `#/p/${id}/photos`, 'aria-label': 'See all photos' }, img), plan),
-      imported ? rows([['RTI', `${meta.rti.basis.toUpperCase()}, ${meta.rti.width} × ${meta.rti.height}`], ['Imported', made]])
-        : rows([['Photos', out ? `${meta.frames.length}, ${out} left out` : `${meta.frames.length}`], ['Photo size', `${meta.frameWidth} × ${meta.frameHeight}`], mm && ['Scale', `${mm.toFixed(4)} mm per pixel`], ['Made', made]]),
+      h('div', { cls: `pair ${plan ? '' : 'alone'}` }, imported ? h('div', { cls: 'photo-box' }, img) : h('a', { cls: 'photo-box', href: `#/p/${id}/photos`, 'aria-label': 'See all photos' }, img), plan && h('figure', null, plan, h('figcaption', null, 'Seen from above'))),
+      imported ? rows([['RTI', `${meta.rti.basis.toUpperCase()}, ${meta.rti.width} × ${meta.rti.height}`]])
+        : rows([['Photos', out ? `${meta.frames.length}, ${out} left out` : `${meta.frames.length}`], ['Photo size', `${meta.frameWidth} × ${meta.frameHeight}`], mm && ['Scale', `${mm.toFixed(4)} mm per pixel`]]),
       imported ? hint('An RTI without its photos: it can be viewed, draped and shared, but not rebuilt.')
         : h('div', { cls: 'row' }, link('View and edit photos', { icon: 'photos', href: `#/p/${id}/photos` }), phone() && link('Take photos', { icon: 'camera', href: `#/p/${id}/capture` })));
   }
 
   /** state: done, now (the next thing to do), later, or extra (may be skipped) */
-  const step = (title, state, ...children) => h('li', { cls: state }, h('h2', null, title), ...children);
+  const step = (title, state, ...children) => h('li', { cls: state }, h('h2', null, title, state === 'done' && icon('check')), ...children);
 
   const lights = (ready) => {
     const n = P.usableIndices(meta).length, all = meta.frames.length;
@@ -84,8 +85,8 @@ export async function project({ go, page }, id) {
           select('Light file', [...DOMES.map((d, i) => [i, d.name]), ...(own ? [['own', own.name]] : [])], choice, (v) => { choice = v; attempt(refresh); }),
           button('Import another .lp file', { icon: 'file', onclick: () => attempt(async () => { const [f] = await pick(); if (f) { own = parseLP(await f.text(), f.name.replace(/\.lp$/i, '')); choice = 'own'; await refresh(); } }) }),
           select('Camera on the dome', [[0, 'As in the light file'], [1, 'Lights turned 90°'], [2, 'Lights turned 180°'], [3, 'Lights turned 270°']], turn, (v) => { turn = v; attempt(refresh); }),
-          h('div', { cls: 'summary' }, lightPlot(lp.directions, { highlight: 0, size: 120 }), hint(n ? `${n} of ${meta.frames.length} photos get a direction, ${counts[how]}. The yellow dot is LED 1.` : `This file has ${lp.directions.length} lights and the scan has ${meta.frames.length} photos, so they can't be matched. Remove test photos, or choose the file of your dome.`)),
-          hint('Check the direction once: photograph an upright pin with LED 1 on. Its shadow must fall away from the yellow dot.'),
+          h('div', { cls: 'summary' }, lightPlot(lp.directions, { highlight: 0, size: 140 }), hint(n ? `${n} of ${meta.frames.length} photos get a direction, ${counts[how]}. The blue one is LED 1.` : `This file has ${lp.directions.length} lights and the scan has ${meta.frames.length} photos, so they can't be matched. Remove test photos, or choose the file of your dome.`)),
+          hint('Check the direction once: photograph an upright pin with LED 1 on. Its shadow must fall away from that LED.'),
           h('div', { cls: 'row end' }, button('Cancel', { onclick: () => close() }), button('Use these directions', { kind: 'main', disabled: !n, onclick: () => close(lp) })));
       };
       attempt(refresh);
@@ -171,11 +172,11 @@ export async function project({ go, page }, id) {
   function render() {
     page.setTitle(meta.name);
     const ready = P.lightsAreCurrent(meta), stale = P.rebuildReason(meta);
-    root.replaceChildren(about(), h('div', null, h('ol', { cls: 'steps' }, ...(imported ? [] : [lights(ready), pallet(), rti(ready, stale)]), view(!!meta.rti && !stale && (imported || ready))), more()));
+    root.replaceChildren(about(), h('div', null, h('ol', { cls: `steps${imported ? ' one' : ''}` }, ...(imported ? [] : [lights(ready), pallet(), rti(ready, stale)]), view(!!meta.rti && !stale && (imported || ready))), more()));
   }
   render();
   return {
-    title: meta.name, back: '', el: root, close: () => { abort?.abort(); pictures.free(); },
+    title: meta.name, over: imported ? 'Imported RTI' : 'Scan', sub: `Made ${made}`, back: '', el: root, close: () => { abort?.abort(); pictures.free(); },
     actions: [button('', { icon: 'edit', title: 'Rename', onclick: async () => { const n = await promptBox('Rename', meta.name); if (n) { meta.name = n; await attempt(() => p.save()); render(); } } })],
   };
 }
