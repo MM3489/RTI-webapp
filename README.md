@@ -36,6 +36,9 @@ There is no build step: the repository is the site.
 2. Source: *Deploy from a branch*. Branch: `main`, folder `/ (root)`. Save.
 3. After a minute or two it is at <https://mm3489.github.io/RTI-webapp/>.
 
+GitHub builds the site when something changes on `main`. If Pages is switched on after the last change, nothing
+happens until the next one: edit this file and commit, and the build starts.
+
 Every change on `main` goes online by itself. The camera and MIDI only work over https, which Pages provides.
 
 ## Development
