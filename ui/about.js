@@ -19,6 +19,7 @@ export function help() {
     section('Calibration pallet (optional)', h('p', null, 'The pallet gives the RTI its real size and corrected colours. Push it into the dome and scan it once. In the scan, choose Mark the pallet, put L and R on the two checkered corners (50 mm apart) and tap Read pallet.'),
       h('p', null, 'Colours need a reference: import the measured values of the card (CIELAB, D50, 2°) as a .csv, or use one scan as the reference for the others. The second makes scans comparable, but says nothing about absolute colour.'),
       h('p', null, 'Then take the pallet out. Next scans can use the same calibration as long as the zoom and the height of the camera stay the same.')),
+    section('Remove or add photos', h('p', null, 'In a scan, choose View and edit photos. Tap a photo to see it with its light, leave it out of the RTI or delete it. Tap the + beside it to add photos at that spot; an open place shows which LED has no photo yet. Then rebuild the RTI.')),
     section('Process and view', h('p', null, 'Set the light directions, build the RTI, then explore it: drag to move the light, or drape the textile in the 3D cloth viewer.'),
       h('p', null, 'For the highest quality, export the photos with the .lp file and process them in RelightLab on a desktop.')),
     section('Your data', h('p', null, 'Everything is calculated on this device. Photos and scans are stored in this browser and never uploaded. Clearing the browser’s data removes them, so save a backup of scans you want to keep.')),

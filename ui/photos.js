@@ -17,7 +17,7 @@ export async function photos({ page }, id) {
   const p = await getProject(id), { meta } = p, pictures = urls(), small = new Map();
   if (!meta.frames.length && P.isImportedRTI(meta)) return { title: 'Photos', back: `p/${id}`, el: h('div', { cls: 'page' }, hint('An imported RTI has no photos.')) };
   const lp = await lightsOf(p).catch(() => null); // directions of the LEDs, for the photos that are added
-  let at = 0, chosen = null, cells = [], plan = null, closed = false; // chosen = places while selecting several photos
+  let at = 0, chosen = null, cells = [], plan = null, closed = false, said = () => {}; // chosen = places while selecting several photos
 
   // ---------- thumbnails: the ones in view first ----------
   const queue = [];
@@ -84,14 +84,14 @@ export async function photos({ page }, id) {
       b.setAttribute('aria-pressed', String(on));
       b.setAttribute('aria-label', `Photo ${i + 1}${ledOf(i) === undefined ? '' : `, ${label(i)}`}${out.has(i) ? ', left out' : bad ? ', no light direction' : ''}`);
       b.lastChild.replaceChildren(label(i), bad && !out.has(i) ? icon('warn') : '');
-      b.parentNode.querySelectorAll('.between').forEach((x) => x.remove());
+      b.parentNode.querySelectorAll('.add-here').forEach((x) => x.remove());
       if (on && !chosen) b.after(plus(i, 'before', `Add photos before photo ${i + 1}`), plus(i + 1, 'after', `Add photos after photo ${i + 1}`));
     });
     plan?.light(chosen ? null : at, out);
     if (focus) cells[at]?.focus({ preventScroll: true });
     describe();
   }
-  const plus = (place, side, title) => h('button', { type: 'button', cls: `between ${side}`, title, 'aria-label': title, onclick: () => add(place) }, icon('plus'));
+  const plus = (place, side, title) => h('button', { type: 'button', cls: `add-here ${side}`, title, 'aria-label': title, onclick: () => add(place) }, icon('plus'));
 
   function select(i, e) {
     const from = at;
@@ -181,7 +181,7 @@ export async function photos({ page }, id) {
     choose(null);
     at = list[0];
     render(true);
-    toast(`${many(list.length)} deleted.`, 'Undo', back(was, files, []));
+    said = toast(`${many(list.length)} deleted.`, 'Undo', back(was, files, []));
   });
 
   /** Adds photos before the one at `place`; led = the open place the user tapped */
@@ -221,7 +221,7 @@ export async function photos({ page }, id) {
     at = place;
     render(true);
     cells[at].scrollIntoView({ block: 'nearest' });
-    toast(`${many(list.length)} added. ${note}`.trim(), 'Undo', back(was, new Map(), added.map((x) => path(x.name))));
+    said = toast(`${many(list.length)} added. ${note}`.trim(), 'Undo', back(was, new Map(), added.map((x) => path(x.name))));
   });
 
   /** All photos are gone, so the next ones may come from another camera position */
@@ -251,5 +251,6 @@ export async function photos({ page }, id) {
 
   render();
   page.setTitle('Photos');
-  return { title: 'Photos', back: `p/${id}`, el, actions: [several], close: () => { closed = true; clearTimeout(resting); seen.disconnect(); pictures.free(); if (large) URL.revokeObjectURL(large); } };
+  return { title: 'Photos', back: `p/${id}`, el, actions: [several], close: () => { closed = true; said(); // undo belongs to this screen
+    clearTimeout(resting); seen.disconnect(); pictures.free(); if (large) URL.revokeObjectURL(large); } };
 }

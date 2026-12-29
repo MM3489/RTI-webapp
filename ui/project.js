@@ -17,7 +17,7 @@ export async function project({ go, page }, id) {
   const p = await getProject(id);
   if (!p) return { title: 'Not found', back: '', el: h('div', { cls: 'page' }, h('p', null, 'This scan isn’t on this device any more.')) };
   const { meta } = p, pictures = urls(), root = h('div', { cls: 'scan-page' });
-  let basis = meta.rti?.basis ?? 'hsh', side = 1536, others = [], abort = null;
+  let basis = meta.rti?.basis ?? 'hsh', side = [1024, 1536, 2048].find((v) => v >= Math.max(meta.rti?.width ?? 1536, meta.rti?.height ?? 0)) ?? 2048, others = [], abort = null;
   const img = h('img', { alt: '' });
   p.thumbnailSource().then((b) => b && thumbnail(b, 800)).then((b) => { if (b) img.src = pictures.of(b); }).catch(() => {});
   others = (await listProjects()).filter((o) => o.id !== id && o.meta.pallet && !o.meta.pallet.takenFrom);

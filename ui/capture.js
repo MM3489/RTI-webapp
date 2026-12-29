@@ -43,7 +43,7 @@ export async function capture({ go }, id) {
   function show() {
     count.textContent = `${photos()} photos`;
     const s = camera.settings, ms = camera.exposureMS;
-    info.textContent = [video.videoWidth && `${video.videoWidth}×${video.videoHeight}`, ms && `${ms.toFixed(ms < 10 ? 1 : 0)} ms`, s.iso && `ISO ${Math.round(s.iso)}`].filter(Boolean).join(', ');
+    info.textContent = [video.videoWidth && `${video.videoWidth} × ${video.videoHeight}`, ms && `${ms.toFixed(ms < 10 ? 1 : 0)} ms`, s.iso && `ISO ${Math.round(s.iso)}`].filter(Boolean).join(', ');
   }
 
   function render() {
