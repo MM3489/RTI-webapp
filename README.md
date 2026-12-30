@@ -42,8 +42,8 @@ and the camera must not have moved. Rebuild the RTI afterwards; the scan says so
 
 ## Delete scans
 
-Under *Your scans*, the bin on a scan deletes it after a question; *Select* does so for several at once. A deleted scan
-can't be brought back, so save a backup first if you may need it.
+*Your scans* on the start screen lists all scans. The bin on a scan deletes it after a question; *Select* does so for
+several at once. A deleted scan can't be brought back, so save a backup first if you may need it.
 
 ## Cloth larger than the dome
 

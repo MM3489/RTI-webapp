@@ -33,7 +33,7 @@ export async function whiteFrames(p, all) {
 
 export async function join({ go }, id) {
   const p = await getProject(id);
-  if (!p) return { title: 'Not found', over: 'Scan', back: '', el: h('div', { cls: 'page' }, hint('This scan isn’t on this device any more.')) };
+  if (!p) return { title: 'Not found', over: 'Scan', back: 'scans', el: h('div', { cls: 'page' }, hint('This scan isn’t on this device any more.')) };
   const pictures = urls(), small = new Map(), root = h('div', { cls: 'page joining' });
   let all = await listProjects(), basis = 'hsh', part = 80, side = phone() ? 1024 : 1536, abort = null, problem = null;
   const start = P.piecesOf(p, all)[0].scan.id;

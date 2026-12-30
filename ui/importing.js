@@ -1,6 +1,6 @@
 // Bringing photos, RTIs and projects in, and the demo captures.
 
-import { attempt, busy } from './dom.js';
+import { h, button, dialog, attempt, busy, pick, phone } from './dom.js';
 import { createProject } from '../lib/store.js';
 import { newMeta, timestampName, applyLights } from '../lib/project.js';
 import { frameNames } from '../lib/photoset.js';
@@ -77,4 +77,21 @@ export async function makeDemo(kind) {
       return await createProject(meta, new Map(r.files.map((f) => [`frames/${f.name}`, f.blob])));
     } finally { b.close(); }
   });
+}
+
+/** Asks what to import, and opens it */
+export async function importMenu(go) {
+  const open = (p) => p && go(`p/${p.id}`);
+  const bring = (options) => attempt(async () => {
+    const got = await importFiles(await pick(options));
+    if (got.length === 1) open(got[0]); else if (got.length) go('scans', true);
+  });
+  const run = await dialog('Import', (close) => h('div', { cls: 'menu' },
+    button('Photos', { icon: 'photos', onclick: () => close(() => bring({ accept: 'image/*', multiple: true })) }),
+    button('RTI, project or photos in a .zip', { icon: 'cube', onclick: () => close(() => bring({ accept: '.zip,application/zip', multiple: true })) }),
+    button('Photos with a .lp light file', { icon: 'file', onclick: () => close(() => bring({ multiple: true })) }),
+    !phone() && button('A folder', { icon: 'import', onclick: () => close(() => bring({ folder: true })) }),
+    button('Demo capture: silk textile', { icon: 'wand', onclick: () => close(() => attempt(async () => open(await makeDemo('textile')))) }),
+    button('Demo capture: embossed tablet', { icon: 'wand', onclick: () => close(() => attempt(async () => open(await makeDemo('tablet')))) })));
+  run?.();
 }

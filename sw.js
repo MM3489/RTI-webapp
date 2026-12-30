@@ -71,6 +71,7 @@ const FILES = [
   'ui/photos.js',
   'ui/plan.js',
   'ui/project.js',
+  'ui/scans.js',
   'ui/stage.js',
   'ui/view.js',
 ];
