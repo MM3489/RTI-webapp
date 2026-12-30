@@ -12,6 +12,7 @@ Everything is calculated on the device itself. Photos and scans stay in the brow
 | Scan with the light dome | no, use the iPhone app | yes, over USB MIDI | no, import the photos |
 | Import photos, scans and `.lp` files | yes | yes | yes |
 | Remove photos from a scan, or add them in between | yes | yes | yes |
+| Even light, and joining scans of a cloth larger than the dome | yes | yes | yes |
 | Light directions, calibration pallet, PTM/HSH, normal map | yes | yes | yes |
 | Relightable image and 3D cloth | yes | yes | yes |
 | AR | the cloth as a still 3D model | live, on phones with ARCore | no |
@@ -38,6 +39,21 @@ Every photo keeps the light it was taken with. In a dome scan an open place show
 put there gets that LED's direction. Where no LED is open, the app asks which one lit the photo. In a scan with a
 sphere, the light is found on the sphere in the new photos. New photos need the same proportions as the others,
 and the camera must not have moved. Rebuild the RTI afterwards; the scan says so when it is out of date.
+
+## Cloth larger than the dome
+
+Scan one piece, slide the cloth along and scan the next one. Neighbouring pieces must share about a third of the photo
+and need the same zoom and height. On an Android phone *Scan the next piece* shows the previous piece faintly over the
+camera picture. Elsewhere, import the photos of each piece. In the first scan, *Join with other scans* puts the pieces in
+order, finds the edge of each one in the piece it lies against, and makes one RTI (`lib/join.js`).
+
+A pattern that repeats fits in more than one place. The page says so, and you can then choose which way the cloth moved.
+
+## Even light
+
+In a small dome each LED lights the near side of the cloth more than the far side. Every RTI is evened out for that
+(`lib/light.js`): from a scan of a plain, matt white sheet if there is one (*Use a white sheet*), otherwise worked out
+from the photos themselves. RTIs made before this was added ask to be rebuilt; they can still be opened as they are.
 
 ## Put it online
 

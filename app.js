@@ -5,19 +5,21 @@ import { h, button, attempt } from './ui/dom.js';
 import { home } from './ui/home.js';
 import { project } from './ui/project.js';
 import { photos } from './ui/photos.js';
+import { join } from './ui/join.js';
 import { sphere, pallet } from './ui/marking.js';
 import { view } from './ui/view.js';
 import { cloth } from './ui/cloth.js';
 import { capture } from './ui/capture.js';
 import { help, credits } from './ui/about.js';
 
-const inProject = { '': project, photos, sphere, pallet, view, cloth, capture };
+const inProject = { '': project, photos, join, sphere, pallet, view, cloth, capture };
 const bar = document.querySelector('#bar'), main = document.querySelector('#main');
 let current = null, turn = 0, address = null;
 
 function route(path) {
   const [a = '', id, b = ''] = path.split('/');
   if (a === 'p' && id && inProject[b]) return [inProject[b], id];
+  if (a === 'capture' && b) return [capture, null, { [id]: b }]; // capture/next/… and capture/white/…: a new scan that belongs to another one
   return [{ help, credits, capture }[a] ?? home];
 }
 
