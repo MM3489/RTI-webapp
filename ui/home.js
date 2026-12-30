@@ -1,9 +1,10 @@
-import { h, button, dialog, attempt, pick, urls, phone, isApple, installed } from './dom.js';
+import { h, button, icon, dialog, attempt, pick, urls, phone, isApple, installed } from './dom.js';
 import { lightPlot } from './plan.js';
 import { listProjects, storageUse } from '../lib/store.js';
 import { statusLine, lightsAreCurrent } from '../lib/project.js';
 import { thumbnail } from '../lib/images.js';
 import { importFiles, makeDemo } from './importing.js';
+import { deleteScans } from './deleting.js';
 import { builtInLights } from './domestate.js';
 import { Damask } from './damask.js';
 
@@ -41,10 +42,10 @@ export async function home({ go }) {
     run?.();
   };
 
-  const projects = await listProjects();
+  let projects = await listProjects(), chosen = null; // chosen: the ids of the selected scans, null = not selecting
   const actions = [button('', { icon: 'help', title: 'How it works', onclick: () => go('help') }), button(projects.length ? 'Import' : '', { icon: 'import', title: 'Import', onclick: importMenu }),
-    phone() && button('', { icon: 'camera', title: 'New capture', onclick: () => go('capture') })];
-  const page = { title: projects.length ? 'Your scans' : 'relightCam', over: projects.length ? 'relightCam' : '', actions, close: () => pictures.free() };
+    phone() && button('', { icon: 'camera', title: 'New capture', onclick: () => go('capture') }), projects.length > 0 && button('Select', { title: 'Select scans to delete', onclick: () => choose(new Set()) })].filter(Boolean);
+  const bar = h('div', { cls: 'actions' }), page = { title: projects.length ? 'Your scans' : 'relightCam', over: projects.length ? 'relightCam' : '', actions: projects.length ? [bar] : actions, close: () => pictures.free() };
 
   if (!projects.length) {
     const start = await domeStart();
@@ -57,14 +58,46 @@ export async function home({ go }) {
       h('p', null, h('a', { href: '#/help' }, 'How it works')))) };
   }
 
-  const cards = projects.map((p) => {
-    const img = h('img', { alt: '' }), m = p.meta;
+  const list = h('ul'), foot = h('p', { cls: 'hint' }), plots = new Map(), images = new Map(projects.map((p) => {
+    const img = h('img', { alt: '' });
     p.thumbnailSource().then((b) => b && thumbnail(b, 640)).then((b) => { if (b) img.src = pictures.of(b); }).catch(() => {});
-    return h('li', null, h('a', { cls: 'scan', href: `#/p/${p.id}` }, h('div', { cls: 'photo-box' }, img), h('div', null, h('strong', null, m.name), h('small', null, statusLine(m))),
-      lightsAreCurrent(m) && lightPlot(m.highlights.map((x) => (x.valid ? x.dir : null)), { grey: new Set(m.excluded), size: 52 })));
-  });
-  const use = await storageUse();
-  const foot = h('p', { cls: 'hint' }, use?.used ? `${projects.length} ${projects.length === 1 ? 'scan' : 'scans'}, ${Math.max(1, Math.round(use.used / 1e6))} MB, stored in this browser only. ` : 'Scans are stored in this browser only. ',
-    isApple() && !installed() ? 'Safari deletes them after 7 days without a visit, unless you add relightCam to the Home Screen (Share › Add to Home Screen). ' : '', 'Save a backup from the scan’s own page to keep it for good.');
-  return { ...page, el: h('div', { cls: 'scans' }, h('ul', null, cards), foot) };
+    return [p.id, img];
+  }));
+
+  function card(p) {
+    const m = p.meta, on = chosen?.has(p.id);
+    if (!plots.has(p.id)) plots.set(p.id, lightsAreCurrent(m) && lightPlot(m.highlights.map((x) => (x.valid ? x.dir : null)), { grey: new Set(m.excluded), size: 52 }));
+    const inside = [h('div', { cls: 'photo-box' }, images.get(p.id)), h('div', null, h('strong', null, m.name), h('small', null, statusLine(m))), plots.get(p.id)];
+    if (!chosen) return h('li', null, h('a', { cls: 'scan', href: `#/p/${p.id}` }, inside), h('button', { type: 'button', cls: 'corner', title: 'Delete', 'aria-label': `Delete “${m.name}”`, onclick: () => remove([p]) }, icon('trash')));
+    return h('li', null, h('button', { type: 'button', cls: 'scan', 'aria-pressed': String(on), 'data-id': p.id, onclick: () => { if (!chosen.delete(p.id)) chosen.add(p.id); choose(chosen); list.querySelector(`[data-id="${p.id}"]`)?.focus(); } }, inside), h('span', { cls: 'corner' }, on && icon('check')));
+  }
+
+  function choose(set) {
+    chosen = set;
+    list.replaceChildren(...projects.map(card));
+    const n = chosen?.size;
+    bar.replaceChildren(...(chosen ? [
+      button(n === projects.length ? 'None' : 'All', { title: n === projects.length ? 'Select none' : 'Select all scans', onclick: () => choose(new Set(n === projects.length ? [] : projects.map((p) => p.id))) }),
+      button(n ? `Delete ${n}` : 'Delete', { icon: 'trash', kind: n ? 'main' : '', disabled: !n, onclick: () => remove(projects.filter((p) => chosen.has(p.id))) }),
+      button('Done', { onclick: () => choose(null) }),
+    ] : actions));
+  }
+
+  async function remove(some) {
+    if (!(await deleteScans(some, projects))) return;
+    projects = await listProjects();
+    if (!projects.length) { go('', true); return; }
+    choose(null);
+    await count();
+  }
+
+  async function count() {
+    const use = await storageUse();
+    foot.textContent = `${use?.used ? `${projects.length} ${projects.length === 1 ? 'scan' : 'scans'}, ${Math.max(1, Math.round(use.used / 1e6))} MB, stored in this browser only. ` : 'Scans are stored in this browser only. '}${
+      isApple() && !installed() ? 'Safari deletes them after 7 days without a visit, unless you add relightCam to the Home Screen (Share › Add to Home Screen). ' : ''}Save a backup from the scan’s own page to keep it for good.`;
+  }
+
+  choose(null);
+  await count();
+  return { ...page, el: h('div', { cls: 'scans' }, list, foot) };
 }

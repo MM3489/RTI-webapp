@@ -13,6 +13,7 @@ import { Cutout } from '../lib/cloth/cutout.js';
 import { DOMES, dome, builtInLights } from './domestate.js';
 import { importFiles } from './importing.js';
 import { sameLights, whiteFrames } from './join.js';
+import { deleteScans } from './deleting.js';
 
 const STALE = {
   photos: 'The photos or their light directions changed after this RTI was built. Rebuild it to apply that.',
@@ -214,9 +215,7 @@ export async function project({ go, page }, id) {
     !imported && button('Photos and .lp file for RelightLab', { icon: 'photos', kind: 'bare', disabled: !meta.frames.length, onclick: () => share('Packing the photos…', () => captureExport(meta, load)) }),
     button('Backup of the whole scan', { icon: 'import', kind: 'bare', onclick: () => share('Packing the scan…', async () => projectExport(meta, load, await p.paths(), all.find((q) => q.id === meta.follows?.scan)?.meta.name)) }),
     hint('A backup opens again with Import, here or on another device. In the iPhone app, unzip it into Files › On My iPhone › relightCam › Projects.'),
-    button('Delete this scan', { icon: 'trash', onclick: async () => {
-      if (await confirmBox(`Delete “${meta.name}”?`, 'The photos, the RTI and all settings are removed from this device. This can’t be undone.', 'Delete')) await attempt(async () => { await p.remove(); go(''); });
-    } }));
+    button('Delete this scan', { icon: 'trash', onclick: async () => { if (await deleteScans([p], all)) go(''); } }));
 
   function render() {
     page.setTitle(meta.name);

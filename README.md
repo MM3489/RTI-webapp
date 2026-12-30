@@ -40,6 +40,11 @@ put there gets that LED's direction. Where no LED is open, the app asks which on
 sphere, the light is found on the sphere in the new photos. New photos need the same proportions as the others,
 and the camera must not have moved. Rebuild the RTI afterwards; the scan says so when it is out of date.
 
+## Delete scans
+
+Under *Your scans*, the bin on a scan deletes it after a question; *Select* does so for several at once. A deleted scan
+can't be brought back, so save a backup first if you may need it.
+
 ## Cloth larger than the dome
 
 Scan one piece, slide the cloth along and scan the next one. Neighbouring pieces must share about a third of the photo
