@@ -13,6 +13,7 @@ import { Cutout } from '../lib/cloth/cutout.js';
 import { DOMES, dome, builtInLights } from './domestate.js';
 import { importFiles } from './importing.js';
 import { sameLights, whiteFrames } from './join.js';
+import { deleteScans } from './deleting.js';
 
 const STALE = {
   photos: 'The photos or their light directions changed after this RTI was built. Rebuild it to apply that.',
@@ -24,7 +25,7 @@ const VIEWER = ['index.html', 'openlime.min.js', 'skin.css', 'skin.svg'];
 
 export async function project({ go, page }, id) {
   const p = await getProject(id);
-  if (!p) return { title: 'Not found', over: 'Scan', back: '', el: h('div', { cls: 'page' }, h('p', null, 'This scan isn’t on this device any more.')) };
+  if (!p) return { title: 'Not found', over: 'Scan', back: 'scans', el: h('div', { cls: 'page' }, h('p', null, 'This scan isn’t on this device any more.')) };
   const { meta } = p, pictures = urls(), root = h('div', { cls: 'scan-page' });
   let basis = meta.rti?.basis ?? 'hsh', side = [1024, 1536, 2048].find((v) => v >= Math.max(meta.rti?.width ?? 1536, meta.rti?.height ?? 0)) ?? 2048, others = [], all = [], abort = null;
   const img = h('img', { alt: '' });
@@ -214,9 +215,7 @@ export async function project({ go, page }, id) {
     !imported && button('Photos and .lp file for RelightLab', { icon: 'photos', kind: 'bare', disabled: !meta.frames.length, onclick: () => share('Packing the photos…', () => captureExport(meta, load)) }),
     button('Backup of the whole scan', { icon: 'import', kind: 'bare', onclick: () => share('Packing the scan…', async () => projectExport(meta, load, await p.paths(), all.find((q) => q.id === meta.follows?.scan)?.meta.name)) }),
     hint('A backup opens again with Import, here or on another device. In the iPhone app, unzip it into Files › On My iPhone › relightCam › Projects.'),
-    button('Delete this scan', { icon: 'trash', onclick: async () => {
-      if (await confirmBox(`Delete “${meta.name}”?`, 'The photos, the RTI and all settings are removed from this device. This can’t be undone.', 'Delete')) await attempt(async () => { await p.remove(); go(''); });
-    } }));
+    button('Delete this scan', { icon: 'trash', onclick: async () => { if (await deleteScans([p], all)) go('scans'); } }));
 
   function render() {
     page.setTitle(meta.name);
@@ -225,7 +224,7 @@ export async function project({ go, page }, id) {
   }
   render();
   return {
-    title: meta.name, over: P.isJoined(meta) ? 'Joined scans' : imported ? 'Imported RTI' : meta.white ? 'White sheet' : 'Scan', sub: `Made ${made}`, back: '', el: root, close: () => { abort?.abort(); pictures.free(); },
+    title: meta.name, over: P.isJoined(meta) ? 'Joined scans' : imported ? 'Imported RTI' : meta.white ? 'White sheet' : 'Scan', sub: `Made ${made}`, back: 'scans', el: root, close: () => { abort?.abort(); pictures.free(); },
     actions: [button('', { icon: 'edit', title: 'Rename', onclick: async () => { const n = await promptBox('Rename', meta.name); if (n) { meta.name = n; await attempt(() => p.save()); render(); } } })],
   };
 }

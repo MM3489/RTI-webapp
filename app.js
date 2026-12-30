@@ -3,6 +3,7 @@
 
 import { h, button, attempt } from './ui/dom.js';
 import { home } from './ui/home.js';
+import { scans } from './ui/scans.js';
 import { project } from './ui/project.js';
 import { photos } from './ui/photos.js';
 import { join } from './ui/join.js';
@@ -20,7 +21,7 @@ function route(path) {
   const [a = '', id, b = ''] = path.split('/');
   if (a === 'p' && id && inProject[b]) return [inProject[b], id];
   if (a === 'capture' && b) return [capture, null, { [id]: b }]; // capture/next/… and capture/white/…: a new scan that belongs to another one
-  return [{ help, credits, capture }[a] ?? home];
+  return [{ scans, help, credits, capture }[a] ?? home];
 }
 
 const go = (path, again = false) => { if (again && location.hash.replace(/^#\/?/, '') === path) show(); else location.hash = `#/${path}`; };

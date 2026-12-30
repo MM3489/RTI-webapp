@@ -1,9 +1,9 @@
-import { h, button, dialog, attempt, pick, urls, phone, isApple, installed } from './dom.js';
+// The start screen: the dome with a cloth under it, and the way to the scans.
+
+import { h, button, link, attempt, phone } from './dom.js';
 import { lightPlot } from './plan.js';
-import { listProjects, storageUse } from '../lib/store.js';
-import { statusLine, lightsAreCurrent } from '../lib/project.js';
-import { thumbnail } from '../lib/images.js';
-import { importFiles, makeDemo } from './importing.js';
+import { listProjects } from '../lib/store.js';
+import { importMenu, makeDemo } from './importing.js';
 import { builtInLights } from './domestate.js';
 import { Damask } from './damask.js';
 
@@ -24,47 +24,15 @@ async function domeStart() {
 }
 
 export async function home({ go }) {
-  const pictures = urls();
-  const open = (p) => p && go(`p/${p.id}`);
-  const bring = (options) => attempt(async () => {
-    const got = await importFiles(await pick(options));
-    if (got.length === 1) open(got[0]); else if (got.length) go('', true);
-  });
-  const importMenu = async () => {
-    const run = await dialog('Import', (close) => h('div', { cls: 'menu' },
-      button('Photos', { icon: 'photos', onclick: () => close(() => bring({ accept: 'image/*', multiple: true })) }),
-      button('RTI, project or photos in a .zip', { icon: 'cube', onclick: () => close(() => bring({ accept: '.zip,application/zip', multiple: true })) }),
-      button('Photos with a .lp light file', { icon: 'file', onclick: () => close(() => bring({ multiple: true })) }),
-      !phone() && button('A folder', { icon: 'import', onclick: () => close(() => bring({ folder: true })) }),
-      button('Demo capture: silk textile', { icon: 'wand', onclick: () => close(async () => open(await makeDemo('textile'))) }),
-      button('Demo capture: embossed tablet', { icon: 'wand', onclick: () => close(async () => open(await makeDemo('tablet'))) })));
-    run?.();
-  };
-
-  const projects = await listProjects();
-  const actions = [button('', { icon: 'help', title: 'How it works', onclick: () => go('help') }), button(projects.length ? 'Import' : '', { icon: 'import', title: 'Import', onclick: importMenu }),
-    phone() && button('', { icon: 'camera', title: 'New capture', onclick: () => go('capture') })];
-  const page = { title: projects.length ? 'Your scans' : 'relightCam', over: projects.length ? 'relightCam' : '', actions, close: () => pictures.free() };
-
-  if (!projects.length) {
-    const start = await domeStart();
-    return { ...page, close: () => { start.close(); pictures.free(); }, el: h('div', { cls: 'start' }, h('div', { cls: 'name' }, h('p', { cls: 'over' }, 'Textile scanner'), h('h1', null, 'relightCam')), start.el, h('div', { cls: 'words' },
+  const n = (await listProjects()).length, start = await domeStart(), bring = () => importMenu(go);
+  return { title: 'relightCam', close: start.close,
+    actions: [button('', { icon: 'help', title: 'How it works', onclick: () => go('help') }), button('', { icon: 'import', title: 'Import', onclick: bring }), phone() && button('', { icon: 'camera', title: 'New capture', onclick: () => go('capture') })].filter(Boolean),
+    el: h('div', { cls: 'start' }, h('div', { cls: 'name' }, h('p', { cls: 'over' }, 'Textile scanner'), h('h1', null, 'relightCam')), start.el, h('div', { cls: 'words' },
       h('h2', null, 'Move the light over your textile'),
       h('p', null, 'Take one photo per light. relightCam turns them into an image you can relight, measure and drape in 3D.'),
-      h('div', { cls: 'row' }, button('Import a scan', { kind: 'main', icon: 'import', onclick: importMenu }),
+      h('div', { cls: 'row' }, n > 0 && link(`Your scans (${n})`, { kind: 'main', icon: 'photos', href: '#/scans' }),
+        button('Import a scan', { kind: n ? '' : 'main', icon: 'import', onclick: bring }),
         phone() && button('New capture', { icon: 'camera', onclick: () => go('capture') }),
-        button('Try the demo textile', { onclick: async () => open(await makeDemo('textile')) })),
+        !n && button('Try the demo textile', { onclick: () => attempt(async () => go(`p/${(await makeDemo('textile')).id}`)) })),
       h('p', null, h('a', { href: '#/help' }, 'How it works')))) };
-  }
-
-  const cards = projects.map((p) => {
-    const img = h('img', { alt: '' }), m = p.meta;
-    p.thumbnailSource().then((b) => b && thumbnail(b, 640)).then((b) => { if (b) img.src = pictures.of(b); }).catch(() => {});
-    return h('li', null, h('a', { cls: 'scan', href: `#/p/${p.id}` }, h('div', { cls: 'photo-box' }, img), h('div', null, h('strong', null, m.name), h('small', null, statusLine(m))),
-      lightsAreCurrent(m) && lightPlot(m.highlights.map((x) => (x.valid ? x.dir : null)), { grey: new Set(m.excluded), size: 52 })));
-  });
-  const use = await storageUse();
-  const foot = h('p', { cls: 'hint' }, use?.used ? `${projects.length} ${projects.length === 1 ? 'scan' : 'scans'}, ${Math.max(1, Math.round(use.used / 1e6))} MB, stored in this browser only. ` : 'Scans are stored in this browser only. ',
-    isApple() && !installed() ? 'Safari deletes them after 7 days without a visit, unless you add relightCam to the Home Screen (Share › Add to Home Screen). ' : '', 'Save a backup from the scan’s own page to keep it for good.');
-  return { ...page, el: h('div', { cls: 'scans' }, h('ul', null, cards), foot) };
 }

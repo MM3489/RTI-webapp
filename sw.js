@@ -1,7 +1,7 @@
 // Keeps the app working without a connection. The network comes first, so a new version shows at once;
 // the stored copy is used when there is no connection. test/site.test.mjs checks that the list is complete.
 
-const CACHE = 'relightcam-4';
+const CACHE = 'relightcam-5';
 const FILES = [
   './',
   'index.html',
@@ -59,6 +59,7 @@ const FILES = [
   'ui/cloth.js',
   'ui/cutout.js',
   'ui/damask.js',
+  'ui/deleting.js',
   'ui/dom.js',
   'ui/dome.js',
   'ui/domestate.js',
@@ -70,6 +71,7 @@ const FILES = [
   'ui/photos.js',
   'ui/plan.js',
   'ui/project.js',
+  'ui/scans.js',
   'ui/stage.js',
   'ui/view.js',
 ];
