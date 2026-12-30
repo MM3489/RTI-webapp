@@ -16,7 +16,7 @@ const path = (name) => `frames/${name}`;
 
 export async function photos({ page }, id) {
   const p = await getProject(id), { meta } = p, pictures = urls(), small = new Map();
-  if (!meta.frames.length && P.isImportedRTI(meta)) return { title: 'Photos', over: meta.name, back: `p/${id}`, el: h('div', { cls: 'page' }, hint('An imported RTI has no photos.')) };
+  if (!meta.frames.length && P.isRTIOnly(meta)) return { title: 'Photos', over: meta.name, back: `p/${id}`, el: h('div', { cls: 'page' }, hint(P.isJoined(meta) ? 'The photos are in the scans that were joined.' : 'An imported RTI has no photos.')) };
   const lp = await lightsOf(p).catch(() => null); // directions of the LEDs, for the photos that are added
   let at = 0, chosen = null, cells = [], plan = null, closed = false, said = () => {}; // chosen = places while selecting several photos
 

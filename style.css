@@ -254,6 +254,27 @@ figcaption { color: var(--dim); font-size: 12.5px; margin-top: 8px; text-align: 
 .orbiting .orbit { stroke: #9dbdf2; stroke-width: 1.5; stroke-dasharray: 4 4; }
 .orbiting .lamp, .orbiting .ray { display: none; }
 
+/* pieces of a cloth larger than the dome */
+.joining { display: flex; flex-direction: column; gap: 24px; }
+.cloth-plan { position: relative; width: 100%; margin: 0 auto; }
+.cloth-plan i { position: absolute; border: 1px solid var(--sheet); outline: 1px solid var(--blue); background: #1c1c1c; overflow: hidden; }
+.cloth-plan i.open { outline-style: dashed; }
+.cloth-plan i.open img { opacity: .55; }
+.cloth-plan img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cloth-plan b { position: absolute; left: 8px; top: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; font: 600 13px/1 Inter, system-ui, sans-serif; }
+.pieces { list-style: none; padding: 0; gap: 0; counter-reset: step; }
+.pieces > li { display: grid; grid-template-columns: 34px 96px minmax(0, 1fr); gap: 16px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--line); counter-increment: step; }
+.pieces > li::before { content: counter(step); font-size: 34px; line-height: 1; font-weight: 200; color: var(--blue); padding-top: 4px; }
+.pieces .photo-box { aspect-ratio: 4 / 3; background: #1c1c1c; border-radius: 6px; overflow: hidden; }
+.pieces img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.piece { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.piece .row { flex-wrap: nowrap; }
+.piece strong { overflow-wrap: anywhere; min-width: 0; }
+.piece .btn { margin: -10px 0; color: var(--dim); }
+.piece .field { max-width: 380px; }
+.joining .choices { display: flex; flex-direction: column; gap: 10px; max-width: 420px; }
+@media (max-width: 480px) { .pieces > li { grid-template-columns: 26px 72px minmax(0, 1fr); gap: 12px; } .pieces > li::before { font-size: 28px; } .piece .field { flex-wrap: wrap; gap: 4px 12px; } .piece .field > select { max-width: 100%; } }
+
 /* full-screen tools: the picture with the controls below, or beside it on wide screens */
 .stage { position: relative; height: 100%; display: flex; flex-direction: column; }
 .stage-photo, .canvas { position: relative; flex: 1; min-height: 0; min-width: 0; overflow: hidden; background: #1c1c1c; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -346,6 +367,10 @@ figcaption { color: var(--dim); font-size: 12.5px; margin-top: 8px; text-align: 
 .shutter:disabled { opacity: .4; }
 .last { width: 52px; height: 52px; overflow: hidden; background: #fff2; }
 .last img { width: 100%; height: 100%; object-fit: cover; }
+
+.ghost { position: absolute; max-width: none; opacity: .5; outline: 2px solid #fff; pointer-events: none; }
+.laying { flex-wrap: nowrap; }
+.laying .seg { flex: 1; }
 
 /* dialogs */
 dialog { color: var(--ink); background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(460px, calc(100vw - 24px)); max-height: min(86dvh, 820px); overflow: hidden; }

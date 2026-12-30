@@ -55,7 +55,7 @@ test('a new photo without a direction is not used', () => {
 
 test('the RTI is out of date after a change, and not after undoing it', () => {
   const m = scan(6);
-  m.rti = { date: '2026-01-01T00:00:00Z' };
+  m.rti = { date: '2026-01-01T00:00:00Z', light: 'evened out' };
   const before = structuredClone(m);
   assert.equal(photosChanged(m), false);
   removePhotos(m, [2]);
