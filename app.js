@@ -1,5 +1,5 @@
 // Routes the address (#/…) to a screen. A screen is a function (app, ...parts) that returns
-// { title, el, over?, sub?, back?, actions?, full?, close?, leave? }.
+// { title, el, over?, sub?, back?, actions?, full?, cover?, close?, leave? }.
 
 import { h, button, attempt } from './ui/dom.js';
 import { home } from './ui/home.js';
@@ -40,9 +40,10 @@ async function show() {
   current = s;
   bar.replaceChildren(...[s.back !== undefined && button('', { icon: 'back', title: 'Back', onclick: () => go(s.back) }), s.full && h('h1', null, s.title), h('div', { cls: 'actions' }, s.actions ?? [])].filter(Boolean));
   document.body.classList.toggle('full', !!s.full);
+  document.body.classList.toggle('cover', !!s.cover);
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor;
   // a page opens like a page of the dome's booklet: where you are, a thin title, one line of explanation
-  main.replaceChildren(s.full ? s.el : h('div', { cls: 'sheet' }, !!s.over && h('header', { cls: 'head' }, h('p', { cls: 'over' }, s.over), h('h1', null, s.title), s.sub && h('p', { cls: 'sub' }, s.sub)), s.el));
+  main.replaceChildren(s.full || s.cover ? s.el : h('div', { cls: 'sheet' }, !!s.over && h('header', { cls: 'head' }, h('p', { cls: 'over' }, s.over), h('h1', null, s.title), s.sub && h('p', { cls: 'sub' }, s.sub)), s.el));
   page.setTitle(s.title);
   scrollTo(0, 0);
 }
