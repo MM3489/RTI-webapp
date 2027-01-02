@@ -9,7 +9,7 @@ Everything is calculated on the device itself. Photos and scans stay in the brow
 
 | | iPhone (Safari) | Android (Chrome) | Laptop (Chrome, Edge) |
 |---|---|---|---|
-| Scan with the light dome | no, use the iPhone app | yes, over USB MIDI | no, import the photos |
+| Scan with the light dome | no, use the iPhone app | yes, over USB MIDI | the laptop lights the LEDs, any phone takes the photos |
 | Import photos, scans and `.lp` files | yes | yes | yes |
 | Remove photos from a scan, or add them in between | yes | yes | yes |
 | Even light, and joining scans of a cloth larger than the dome | yes | yes | yes |
@@ -29,6 +29,20 @@ visit**, unless the page is on the Home Screen (Share › Add to Home Screen). S
 
 In Files, open On My iPhone › relightCam › Projects, hold a scan and choose Compress. Import that `.zip` here.
 A backup made here goes back the same way: unzip it into that folder.
+
+## The dome on a laptop, the photos with any phone
+
+For a phone that can't be connected to the dome. Connect the dome's Arduino to a laptop with a USB data cable, open the
+site in Chrome or Edge and choose *Control the dome* on the start screen. The browser asks once to allow MIDI devices.
+
+- **By hand:** Space or → lights the next LED, ← the previous one, Esc turns it off. Clicking an LED in the drawing lights
+  that one. Take one photo per LED, starting with LED 1.
+- **By itself:** every LED is on for the chosen time and a beep halfway says when to take the photo. The iPhone app
+  keeps pace in *Manual* mode with the same time between photos and the same start timer, when both start together.
+
+Bring the photos to the laptop as JPEG (Chrome can't open HEIC) and choose *Import the photos* there. Photo 1 gets the
+light direction of LED 1, and so on. The messages are those in the iPhone app's `ios/docs/dome-midi.md`, so the sketch
+on the Arduino stays the same.
 
 ## Remove or add photos
 

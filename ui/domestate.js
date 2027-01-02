@@ -33,6 +33,9 @@ export const dome = {
   previewOn: settings.get('dome.previewOn', true),
   previewLED: settings.get('dome.previewLED', 0),
   useLights: settings.get('dome.useLights', true),
+  seconds: settings.get('dome.seconds', 3), // by the clock, for another camera: see ui/control.js
+  delay: settings.get('dome.delay', 10),
+  beep: settings.get('dome.beep', true),
   lights: null,
   custom: false,
 

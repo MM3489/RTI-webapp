@@ -80,7 +80,7 @@ export async function home({ go }) {
     h('p', null, 'Take one photo per light. relightCam turns them into an image you can relight, measure and drape in 3D.'),
     h('div', { cls: 'row' }, n > 0 && link(`Your scans (${n})`, { kind: 'main', icon: 'photos', href: '#/scans' }),
       button('Import a scan', { kind: n ? '' : 'main', icon: 'import', onclick: bring }),
-      phone() && button('New capture', { icon: 'camera', onclick: () => go('capture') }),
+      phone() ? button('New capture', { icon: 'camera', onclick: () => go('capture') }) : link('Control the dome', { icon: 'dome', href: '#/dome' }),
       !n && button('Try the demo textile', { onclick: () => attempt(async () => go(`p/${(await makeDemo('textile')).id}`)) })))));
   return { title: 'relightCam', cover: true, close: start.close, el: start.el, actions: [button('How it works', { onclick: () => go('help') })] };
 }
