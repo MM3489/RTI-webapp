@@ -11,6 +11,7 @@ import { sphere, pallet } from './ui/marking.js';
 import { view } from './ui/view.js';
 import { cloth } from './ui/cloth.js';
 import { capture } from './ui/capture.js';
+import { control } from './ui/control.js';
 import { help, credits } from './ui/about.js';
 
 const inProject = { '': project, photos, join, sphere, pallet, view, cloth, capture };
@@ -21,7 +22,7 @@ function route(path) {
   const [a = '', id, b = ''] = path.split('/');
   if (a === 'p' && id && inProject[b]) return [inProject[b], id];
   if (a === 'capture' && b) return [capture, null, { [id]: b }]; // capture/next/… and capture/white/…: a new scan that belongs to another one
-  return [{ scans, help, credits, capture }[a] ?? home];
+  return [{ scans, help, credits, capture, dome: control }[a] ?? home];
 }
 
 const go = (path, again = false) => { if (again && location.hash.replace(/^#\/?/, '') === path) show(); else location.hash = `#/${path}`; };
